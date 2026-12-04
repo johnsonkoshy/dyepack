@@ -53,7 +53,7 @@ The dashboard opens on Lantern, a made-up company with 9 agents in 5 departments
 
 ## More
 
-- [Team context](CONTEXT.md): start here if you're joining the build.
+- Joining the build? Lane A: [CONTEXT-LANE-A-JOHNSON.md](CONTEXT-LANE-A-JOHNSON.md). Lane B: [CONTEXT-LANE-B-TEAMMATE.md](CONTEXT-LANE-B-TEAMMATE.md).
 - [How it works](docs/how-it-works.md): the full stage flow, what's real and what's scripted, and the HTTP API.
 - [Captain integration](captain-integration/): how Captain sends each agent run, tool calls included, to Dyepack before approval.
 - `docs/backup/stage-take.mp4`: a 1-minute recording of the flow, as a backup.
