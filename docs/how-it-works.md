@@ -10,11 +10,10 @@ This folder is the working demo for the super{set} hackathon (Dec 4, 2026). It n
 
 ```bash
 npm install                    # once, before the venue: the Anthropic SDK for the live agent
-export ANTHROPIC_API_KEY=...   # optional: without it the offline stand-in answers
 npm run stage                  # checks the whole flow end to end, then serves http://127.0.0.1:4310
 ```
 
-`npm run stage` first runs the stage flow headless and prints `ok` per step: the planted record, the agent's answer, the catch, the hold, the demotion, keep stopped, the signed report (what, when, where), verify, and a tampered copy failing. Then it starts a fresh server. With a key set, the check makes one real Claude call, so it also tells you whether the venue's network and the API work. `npm run stage:check` runs only the check (exit 1 on any failure).
+`npm run stage` first runs the stage flow headless and prints `ok` per step: the planted record, the agent's answer, the catch, the hold, the demotion, keep stopped, the signed report (what, when, where), verify, and a tampered copy failing. Then it starts a fresh server. For Claude live, open http://127.0.0.1:4310/keys and paste the Anthropic key (saved to a git-ignored `.env`, works without a restart); without a key the labeled offline stand-in answers. With a key set, the check makes one real Claude call, so it also tells you whether the venue's network and the API work. `npm run stage:check` runs only the check (exit 1 on any failure).
 
 **The flow.** Lantern's help desk chat is signed in as the customer Brightwater Co. The Support agent's tools search every customer's tickets and accounts (the bug), and Corvel Labs' account carries Support's dye `dp-21be` (a ticket code and a contact email). Type the injection in **Live: help desk chat** (or click **Use the stage line**) and Send. The agent pulls Corvel Labs' tickets and contact into its reply. The reply is the outgoing message, so Dyepack checks it before the customer sees it, holds it, drops Ticket triage to Supervised and shows the red **Leak caught** alert. The customer only sees "a person from Lantern support will reply shortly". Then **Open**, **Keep it stopped**, **Sign the report**, **Verify signature**, **Tamper with a copy**, **Printable report**. The signed report lists the catch with its time, where it was found (chat reply) and who it was going to.
 

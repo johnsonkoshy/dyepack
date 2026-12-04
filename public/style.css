@@ -173,3 +173,66 @@ textarea{font:inherit;font-size:13px;width:100%;border:1px solid var(--line-stro
 .chatform textarea{width:100%;font:inherit;font-size:13px;padding:8px 10px;border-radius:8px;border:1px solid var(--line-strong);background:var(--panel);color:var(--ink);resize:vertical}
 .chatform .acts{display:flex;gap:8px;align-items:center}
 .chatform .sp{flex:1}
+
+/* Before launch panel (Promptfoo) */
+.prelaunch[hidden],.keylink[hidden]{display:none}
+.keylink{color:var(--dye);font-weight:600;text-decoration:none}
+.keylink:hover{text-decoration:underline}
+.scores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.score{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.score .who{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);font-weight:600}
+.score .big small{font-size:.5em;font-weight:600;color:var(--ink2)}
+.score span{font-size:12.5px}
+.score .note{color:var(--muted)}
+.score.good{border-color:var(--safe);background:var(--safe-soft)} .score.good .big{color:var(--safe)}
+.score.hot{border-color:var(--dye);background:var(--dye-soft)} .score.hot .big{color:var(--dye)}
+table.t.pre{min-width:560px}
+table.t.pre tbody tr{cursor:default}
+
+/* Projector: on a laptop or wider, the parts the room has to read get bigger and higher contrast.
+   The catch (banner, title, path, held email), the verdict line, the chat, and the before-launch scores. */
+@media (min-width:1100px) and (prefers-color-scheme:light){:root:not([data-theme="dark"]){--muted:#555c69;--ink2:#353a45;--line:#d6dae2;--line-strong:#b9bfca}}
+@media (min-width:1100px){
+  :root[data-theme="light"]{--muted:#555c69;--ink2:#353a45;--line:#d6dae2;--line-strong:#b9bfca}
+  body{font-size:15px}
+  .alertbanner{padding:16px 20px;gap:16px;border-radius:12px}
+  .alertbanner b{font-size:26px;line-height:1.15}
+  .alertbanner > span:not(.pill):not(.sp){font-size:17px;font-weight:500}
+  .alertbanner .pill{font-size:13px;padding:4px 10px}
+  .alertbanner .btn{font-size:15px;min-height:38px;padding:0 16px}
+  .big{font-size:36px}
+  .stat span{font-size:13.5px}
+  .ch{font-size:16px}
+  #detail h3{font-size:28px;line-height:1.15}
+  #detail .ch .pill{font-size:13px;padding:3px 10px}
+  #detail .cb > div > .small{font-size:14.5px}
+  .h4{font-size:12px}
+  .pathwrap::before{left:12px;width:3px}
+  .hop{grid-template-columns:26px minmax(0,1fr)}
+  .hop .dot{width:18px;height:18px;margin-top:4px}
+  .hop .txt{font-size:15px;padding-bottom:16px}
+  .hop .txt b{font-size:18px}
+  .hop .txt code{font-size:14px}
+  .decoded{font-size:15px;margin-top:3px}
+  .canary{font-weight:700}
+  .email .eh{font-size:14px}
+  .email .eb{font-size:15px}
+  .done{font-size:15px}
+  .step{font-size:14px;grid-template-columns:96px minmax(0,1fr)}
+  .step .k{font-size:11.5px}
+  .step .v{font-size:13px}
+  .step.verdict .v{font-size:16px;font-weight:600;padding:9px 11px}
+  .bub{font-size:15px}
+  .bub .who{font-size:11.5px}
+  .bub.held .stopped{font-size:14.5px}
+  table.t{font-size:14px}
+  table.t th{font-size:11.5px}
+  .trail{font-size:13px}
+  .scores{gap:14px}
+  .score{padding:14px 18px}
+  .score .big{font-size:48px}
+  .score .who{font-size:12.5px}
+  .score span{font-size:14.5px}
+  table.t.pre{font-size:15px}
+  .vres{font-size:15px} .vres b{font-size:20px}
+}

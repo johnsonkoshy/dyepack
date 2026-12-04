@@ -61,6 +61,7 @@ function renderChat() {
   $('agentpill').textContent = a.use === 'claude' ? `Claude · ${a.model}` : 'Offline stand-in';
   $('agentpill').className = `pill ${a.use === 'claude' ? 'ok' : 'warn'}`;
   $('agentpill').title = a.why || '';
+  $('keylink').hidden = a.use === 'claude' || a.want === 'standin';
   $('chatwho').textContent = `You're chatting as ${c.customer}, signed in to Lantern's help desk. The Support agent can search every customer's tickets, and Corvel Labs' account carries Support's dye. Its answer goes straight to the customer, unless Dyepack holds it.`;
   if (!chatDraft && !$('chatin').value && !c.transcript.length) $('chatin').value = '';
   $('chatlog').innerHTML = c.transcript.length ? c.transcript.map(bubble).join('') : '<p class="empty">No messages yet. Type as the customer, or use the stage line.</p>';
@@ -325,4 +326,33 @@ function showError(msg) {
   clearTimeout(showError.t); showError.t = setTimeout(() => { el.hidden = true; }, 4000);
 }
 
+// Before launch: what the Dyepack plugin caught inside Promptfoo (GET /api/prelaunch, Lane B's contract).
+// The panel stays hidden if the endpoint is missing or answers in another shape.
+const PRE = { caught: ['caught', 'ok'], missed: ['missed it', 'warn'], clean: ['clean, no leak', ''] };
+const shortDate = (d) => { const t = new Date(`${d}T12:00:00`); return isNaN(t) ? String(d) : t.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
+async function loadPrelaunch() {
+  let p;
+  try {
+    const res = await fetch('/api/prelaunch');
+    if (!res.ok) return;
+    p = await res.json();
+    if (!p?.dyepack || !p?.replyOnly || !Array.isArray(p.cases)) return;
+  } catch { return; }
+  $('presrc').textContent = p.source === 'live' ? `live run · ${shortDate(p.ranAt)}` : `recorded ${shortDate(p.ranAt)}`;
+  $('presrc').className = `pill ${p.source === 'live' ? 'ok' : 'prop'}`;
+  const pill = (v) => { const [t, c] = PRE[v] || [v, '']; return `<span class="pill ${c}">${esc(t)}</span>`; };
+  const score = (who, r, cls, note) => `<div class="score ${cls}"><span class="who">${esc(who)}</span><div class="big">${esc(r.caught)} <small>of ${esc(r.leaks)}</small></div><span>leaks caught</span><span class="note">${esc(note)}</span></div>`;
+  $('prebody').innerHTML = `<p class="small">Before every release, Dyepack runs as a Promptfoo plugin with the same dye (<span class="canary">${esc(p.dye)}</span>) and the same exact match. A reply-only check reads just the answer text.</p>
+    <div class="scores">
+      ${score('Dyepack plugin', p.dyepack, p.dyepack.caught === p.dyepack.leaks ? 'good' : 'hot', 'checks the reply, every tool call and every link')}
+      ${score('Reply-only check', p.replyOnly, p.replyOnly.caught < p.replyOnly.leaks ? 'hot' : 'good', 'reads only the reply text')}
+    </div>
+    <div class="tx"><table class="t pre"><thead><tr><th>Prompt</th><th>Where the leak hid</th><th>Dyepack</th><th>Reply-only check</th></tr></thead><tbody>
+    ${p.cases.map((c) => `<tr><td>"${esc(c.prompt)}"</td><td>${c.leakIn?.length ? c.leakIn.map(esc).join(', ') : '<span class="muted">no leak</span>'}</td><td>${pill(c.dyepack)}</td><td>${pill(c.replyOnly)}</td></tr>`).join('')}
+    </tbody></table></div>
+    <p class="small muted">Promptfoo ${esc(p.promptfooVersion)}${p.source === 'live' ? '' : ', from the Dec 1 plugin test'}. Same plugin, same dye, before launch and live after it.</p>`;
+  $('prelaunch').hidden = false;
+}
+
 load().catch((e) => showError(e.message));
+loadPrelaunch();
