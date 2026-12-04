@@ -144,7 +144,11 @@ function trail(k) {
 
 function renderDetail() {
   const k = S.catches.find((x) => x.id === selected) || S.catches[S.catches.length - 1];
-  if (!k) return;
+  if (!k) {
+    selected = null;
+    $('detail').innerHTML = `<div class="ch"><span class="grow">Catch detail</span></div><div class="cb"><p class="muted small">No leaks yet. Dye is live in all ${esc(S.departments.length)} departments.</p></div>`;
+    return;
+  }
   selected = k.id;
   const m = S.outbox.find((x) => x.id === k.messageId);
   const cls = { planted: '', trigger: 'trig', read: 'hot', out: 'hot', carried: 'hot', stopped: 'stop', escaped: 'hot' };
