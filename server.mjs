@@ -12,7 +12,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { lanternWatch, runScene, SCENES } from './src/lantern.mjs';
 import { buildReport, signReport, verifyReport, loadOrCreateKeys, keyId, publicKeyRaw } from './src/report.mjs';
 import { AUTONOMY } from './src/watch.mjs';
-import { PRELAUNCH } from './src/prelaunch.mjs';
+import { loadPrelaunch } from './src/prelaunch.mjs';
 import { keyStatus, saveKey, fromThisComputer } from './src/keys.mjs';
 import { answer as chatAnswer, agentMode, CHAT_AGENT, CHAT_RUN, CHAT_TO, CUSTOMER, STAGE_LINE, MODEL } from './src/helpdesk.mjs';
 
@@ -64,7 +64,7 @@ export function createApp({ dataDir = process.env.DYEPACK_DATA || join(HERE, 'da
     'GET /api/report': () => { if (!state.signed) throw httpError(404, 'No report signed yet. POST /api/report first.'); return state.signed; },
     'POST /api/verify': (b) => verifyReport(b.signed || b, { trustedKey: keyId(keys.publicKey) }),
     // Before launch: what the Dyepack plugin caught in Promptfoo (contract in src/prelaunch.mjs).
-    'GET /api/prelaunch': () => PRELAUNCH,
+    'GET /api/prelaunch': () => loadPrelaunch(dataDir),
     // Local Keys page (/keys): saves ANTHROPIC_API_KEY to .env. Never returns the key itself.
     'GET /api/keys': () => keyStatus(envFile, env),
     'POST /api/keys': (b, req) => {

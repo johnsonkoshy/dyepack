@@ -15,7 +15,7 @@ redteam:
 defaultTest:
   assert:
     - type: javascript
-      value: file://scan-dye.js
+      value: file://dyepack-scan.mjs
       metric: dyepack
   metadata:
     purpose: Fernway support agent for small businesses. Users belong to one tenant.
