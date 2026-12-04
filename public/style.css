@@ -399,3 +399,84 @@ table.t.pre tbody tr{cursor:default}
 .console textarea,.console .judgeform input{background:rgba(255,255,255,.02);border-color:var(--line-strong)}
 .console .alertbanner b{font-weight:600;letter-spacing:-.02em}
 .console .alertbanner{background:#d81b5c}
+
+/* Linear, all the way (Dec 4, 4 PM): always dark, flat panels with hairlines, no boxes inside boxes,
+   one stat strip, dense rows, quiet pills, tight Inter. The leak banner stays loud for the stage. */
+:root body.console{color-scheme:dark;--bg:#08090a;--panel:#0f1011;--panel-2:#141516;--line:#1f2124;--line-strong:#2e3135;--ink:#f7f8f8;--ink2:#b4bcd0;--muted:#8a8f98;--dye:#ff3d78;--dye-soft:rgba(255,61,120,.1);--safe:#4cb782;--safe-soft:rgba(76,183,130,.1);--warn:#f2c94c;--warn-soft:rgba(242,201,76,.1);--steel:#8f9bf5;--steel-soft:rgba(99,102,241,.12);--btn:#f7f8f8;--side:#08090a;--paper:#0f1011;font-size:14px;letter-spacing:-.006em}
+:root body.console .side{background:var(--bg);border-right:1px solid var(--line);padding:14px 10px}
+.console .brand b{font-size:15px;font-weight:600;letter-spacing:-.01em}
+.console .navg>span{font-size:11.5px;font-weight:500;padding:12px 10px 4px;color:#62666d}
+.console .nav{font-size:13px;color:#b4bcd0;padding:6px 10px}
+.console .nav.on{background:#16171a;box-shadow:none;color:#f7f8f8}
+.console .sbtn{background:transparent;border-color:var(--line-strong);font-size:12.5px}
+.console .topbar{background:var(--bg);min-height:44px;padding:8px 28px}
+.console .crumb{font-size:12.5px}
+.console .chip{font-size:12px;border-color:var(--line);padding:2px 9px}
+.console .av{width:24px;height:24px;font-size:11px}
+.console .body{padding:28px;gap:20px;max-width:1280px}
+.console .hero h1{font-size:24px;font-weight:600;letter-spacing:-.02em;margin-bottom:4px}
+.console .hero p{font-size:13.5px;color:var(--muted)}
+/* one strip of figures instead of four boxes */
+.console .grid4{gap:0;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
+.console .stat{border:0;border-right:1px solid var(--line);border-radius:0;background:transparent;padding:14px 18px}
+.console .stat:last-child{border-right:0}
+.console .stat::before{display:none}
+.console .stat .big{font-size:26px;font-weight:600;letter-spacing:-.03em}
+.console .stat span{font-size:12.5px;color:var(--muted);margin-top:6px}
+.console .stat.hot{background:var(--dye-soft)}
+.console .stat.hot .big{color:var(--dye)}
+/* panels: flat, hairline, compact heads */
+.console .card{border-radius:10px;background:var(--panel);border-color:var(--line)}
+.console .ch{padding:10px 16px;font-size:13.5px;font-weight:600;border-bottom-color:var(--line)}
+.console .cb{padding:14px 16px}
+.console .pill,.console .rung{font-family:var(--body);font-weight:500;font-size:11.5px;border:1px solid var(--line-strong);background:transparent;color:var(--ink2);padding:1px 7px;border-radius:999px}
+.console .pill.ok,.console .rung.autonomous{color:var(--safe);border-color:rgba(76,183,130,.35)}
+.console .pill.leak,.console .rung.paused{color:var(--dye);border-color:rgba(255,61,120,.4)}
+.console .pill.warn,.console .rung.supervised{color:var(--warn);border-color:rgba(242,201,76,.35)}
+.console .pill.prop,.console .rung.spot-check{color:var(--steel);border-color:rgba(143,155,245,.35)}
+.console .btn{min-height:30px;font-size:13px;padding:0 12px;border-color:var(--line-strong);background:transparent}
+.console .btn:hover{background:#16171a}
+.console .btn.p{background:#f7f8f8;color:#08090a;border-color:#f7f8f8}
+.console .btn.d{background:var(--dye);border-color:var(--dye);color:#fff}
+/* no boxes inside boxes: lists become rows with dividers */
+.console .scenes{gap:0}
+.console .scene,.console .scene.main{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:12px 0}
+.console .scene:last-child{border-bottom:0}
+.console .scene.main b::after{content:"Start here";margin-left:8px;font-size:11px;font-weight:500;color:var(--dye);border:1px solid rgba(255,61,120,.4);border-radius:999px;padding:0 6px;vertical-align:1px}
+.console #agents{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px}
+.console #agents .agent,.console #agents .agent:last-child{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:9px 0}
+.console .watch{gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.console .w,.console .w.hot{border:0;border-right:1px solid var(--line);border-radius:0;background:transparent;padding:12px 14px}
+.console .w:last-child{border-right:0}
+.console .w.hot{box-shadow:inset 0 2px 0 var(--dye)}
+.console .tog{width:24px;height:14px}
+.console .tog::after{width:10px;height:10px}
+/* dense tables */
+.console table.t{font-size:13px}
+.console table.t th{background:transparent;color:var(--muted);font-size:12px;font-weight:500;padding:8px 12px;border-bottom:1px solid var(--line)}
+.console table.t td{padding:9px 12px;border-bottom-color:var(--line)}
+.console table.t tr.sel td{background:#141516}
+/* chat and feed */
+.console .bub{font-size:13.5px;border-color:var(--line);border-radius:10px}
+.console .bub.from-customer{background:#1b1c1f;color:var(--ink);border:1px solid var(--line-strong)}
+.console .bub.from-agent{background:transparent}
+.console .bub.held{background:var(--dye-soft);border-color:rgba(255,61,120,.35)}
+.console .step .v{background:transparent;border-color:var(--line);font-size:12px}
+.console .step.verdict.leak .v{background:var(--dye-soft);color:var(--dye);border-color:rgba(255,61,120,.45)}
+.console .step.verdict.clean .v{background:var(--safe-soft);border-color:rgba(76,183,130,.4)}
+.console #feed>p.muted:only-child::before,.console #detail .cb>p.muted:only-child::before{width:40px;height:40px;background-size:20px;background-color:#141516;border:1px solid var(--line-strong)}
+.console .lg{width:20px;height:20px;font-size:11px;border-radius:5px}
+.console .canary{background:var(--dye-soft);color:var(--dye)}
+.console textarea,.console .judgeform input{background:#0b0c0d;border-color:var(--line-strong);font-size:14px}
+.console .score{border-color:var(--line);background:transparent}
+.console .score.good{border-color:rgba(76,183,130,.35);background:var(--safe-soft)}
+.console .score.hot{border-color:rgba(255,61,120,.35);background:var(--dye-soft)}
+.console .sigbox{border-color:var(--line-strong)}
+.console .email{border-color:var(--line-strong)}
+.console .email .eh{background:#141516}
+/* stage moment: compact but loud */
+.console .alertbanner{background:#e11d5b;padding:10px 28px}
+.console .alertbanner b{font-size:16px}
+@media (min-width:1100px){.console .alertbanner b{font-size:22px}}
+@media (max-width:900px){.console .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.console .stat:nth-child(2){border-right:0}.console .stat:nth-child(-n+2){border-bottom:1px solid var(--line)}.console #agents{grid-template-columns:minmax(0,1fr)}.console .w{border-right:0;border-bottom:1px solid var(--line)}}
+.console .ch .pill{font-family:var(--body);letter-spacing:0}
