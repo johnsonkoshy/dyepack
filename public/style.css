@@ -277,6 +277,7 @@ table.t.pre tbody tr{cursor:default}
 .console .sbtn:hover{background:rgba(255,255,255,.12)}
 .console .content{display:flex;flex-direction:column;min-width:0}
 .console .tabs[hidden]{display:none}
+.console .nav.on{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 2px 0 0 #ff3d78}
 .console .watch{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
 .console .topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 24px;min-height:52px;border-bottom:1px solid var(--line);background:var(--panel)}
 .console .crumb{font-size:13px;color:var(--muted)}

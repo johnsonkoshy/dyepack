@@ -387,3 +387,19 @@ $('judgeform').addEventListener('submit', async (e) => {
 load().catch((e) => showError(e.message));
 loadJudge();
 loadPrelaunch();
+// Sidebar: highlight the section in view.
+{
+  const links = [...document.querySelectorAll('.side .nav[href^="#"]')];
+  const mark = (id) => links.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === `#${id}`));
+  links.forEach((a) => a.addEventListener('click', () => setTimeout(() => mark(a.getAttribute('href').slice(1)), 400)));
+  const secs = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  if ('IntersectionObserver' in window && secs.length) {
+    const seen = new Map();
+    const navObs = new IntersectionObserver((es) => {
+      for (const e of es) seen.set(e.target.id, e.isIntersecting ? e.intersectionRatio : 0);
+      const best = secs.filter((s) => (seen.get(s.id) || 0) > 0)[0];
+      if (window.scrollY < 120) mark('top'); else if (best) mark(best.id);
+    }, { rootMargin: '-15% 0px -55% 0px', threshold: [0, 0.01] });
+    secs.forEach((s) => navObs.observe(s));
+  }
+}
