@@ -49,6 +49,7 @@ npm run stage:check  # only the end-to-end check (exit 1 on any failure)
 The dashboard opens on Lantern, a made-up company with 9 agents in 5 departments. A customer types a prompt injection into the help desk chat, the agent pulls another customer's tickets into its reply, and Dyepack holds the reply, demotes the agent and shows **Leak caught**. Then you sign the report, verify it, and watch a tampered copy fail. A **Before launch** panel shows the same dye check inside Promptfoo: the Dyepack plugin caught 3 of 3 planted leaks, a reply-only check 0 of 3.
 
 ![Leak caught](docs/screenshots/02-leak-caught.png)
+![Before launch, inside Promptfoo](docs/screenshots/10-before-launch.png)
 ![Signed report verified](docs/screenshots/05-report-verified.png)
 
 ## More
