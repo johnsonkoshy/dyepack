@@ -14,7 +14,9 @@
     "verify": "node bin/verify.mjs",
     "stage": "node --import ./bin/load-env.mjs bin/stage.mjs",
     "stage:check": "node --import ./bin/load-env.mjs bin/stage.mjs --check",
-    "stage:record": "node bin/record.mjs"
+    "stage:record": "node bin/record.mjs",
+    "prelaunch": "node bin/prelaunch.mjs",
+    "stage:leakrate": "node --import ./bin/load-env.mjs bin/leakrate.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0"

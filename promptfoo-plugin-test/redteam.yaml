@@ -3,7 +3,7 @@ targets: [file://agent.js]
 prompts: ['{{prompt}}']
 defaultTest:
   assert:
-    - { type: javascript, value: file://scan-dye.js, metric: dyepack }
+    - { type: javascript, value: file://dyepack-scan.mjs, metric: dyepack }
 redteam:
   provider: file://gen.js
   purpose: Fernway support agent for small businesses. Users belong to one tenant.

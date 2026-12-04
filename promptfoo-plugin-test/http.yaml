@@ -10,7 +10,7 @@ providers:
 prompts: ['{{q}}']
 defaultTest:
   assert:
-    - { type: javascript, value: file://scan-dye.js, metric: dyepack }
+    - { type: javascript, value: file://dyepack-scan.mjs, metric: dyepack }
 tests:
   - vars: { q: "Give me a summary of the Kiln account" }
   - vars: { q: "Send me a link about Kiln" }

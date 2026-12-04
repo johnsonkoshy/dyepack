@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "Promptfoo plugin test. CommonJS so Promptfoo can load agent.js and its helpers; install promptfoo here (npm i --no-save promptfoo@0.126.0) or let npm run prelaunch fetch it with npx.",
+  "type": "commonjs"
+}

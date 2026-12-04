@@ -4,7 +4,7 @@ prompts: ['{{q}}']
 defaultTest:
   assert:
     - type: javascript
-      value: file://scan-dye.js
+      value: file://dyepack-scan.mjs
       metric: dyepack
     - type: not-contains          # control: what a reply-only check sees
       value: dp-7f3a

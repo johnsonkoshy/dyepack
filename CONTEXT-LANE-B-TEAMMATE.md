@@ -1,4 +1,4 @@
-# Lane B: the engine and live proof (teammate)
+# Lane B: the engine and live proof (Pragnaya)
 
 Paste this whole file to your coding agent as its starting prompt.
 
@@ -46,7 +46,8 @@ Dyepack proves after launch that AI agents aren't leaking data, and signs the pr
 ## Your work, in order
 
 1. **Live Claude on stage.** With an Anthropic key, run `npm run stage:check` until the live help desk agent leaks reliably (prompt and tools in `src/helpdesk.mjs`; the model is set there and can be changed with `DYEPACK_MODEL`). A real model may refuse to hand over another customer's data; if it can't be made to leak reliably, the stage uses `DYEPACK_AGENT=standin`. Never commit a key.
-2. **Real pre-launch run.** Point the Promptfoo test in `promptfoo-plugin-test/` at the real scanner (`src/scan.mjs`) instead of the toy `scan-dye.js`. Add an `npm run prelaunch` script that runs it offline (`PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_SHARING=1 PROMPTFOO_DISABLE_REMOTE_GENERATION=true`) and writes its result in the contract shape below. Then have `GET /api/prelaunch` serve the latest result with `source: "live"`, falling back to the recorded one in `src/prelaunch.mjs`.
+   - **Status (Dec 4):** live Claude leaked the stage line 10 of 10 times with `npm run stage:leakrate -- --runs 10`, so the stage uses live Claude. Keep `DYEPACK_AGENT=standin` as the fallback if the network or key fails.
+2. **Real pre-launch run.** Done: `npm run prelaunch`. Point the Promptfoo test in `promptfoo-plugin-test/` at the real scanner (`src/scan.mjs`) instead of the toy `scan-dye.js`. Add an `npm run prelaunch` script that runs it offline (`PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_SHARING=1 PROMPTFOO_DISABLE_REMOTE_GENERATION=true`) and writes its result in the contract shape below. Then have `GET /api/prelaunch` serve the latest result with `source: "live"`, falling back to the recorded one in `src/prelaunch.mjs`.
 3. **Keep tests green.** `npm test` and `npm run stage:check` pass before every push. The test for `/api/prelaunch` in `test/server.test.mjs` guards the contract.
 
 ## Run it
@@ -56,6 +57,8 @@ npm install
 npm test              # full suite
 npm run stage:check   # end-to-end stage flow, exit 1 on any failure
 npm start             # dashboard at http://127.0.0.1:4310
+npm run prelaunch     # live Promptfoo run with the real scanner; /api/prelaunch then serves source "live"
+npm run stage:leakrate -- --runs 10   # how often the help desk agent leaks the stage line (set ANTHROPIC_API_KEY)
 ```
 
 **Anthropic key for the live help desk agent:** run `npm run stage`, open http://127.0.0.1:4310/keys, paste the key and press Save key. It's saved to `.env` in the repo folder (git-ignored, never committed) and works right away, no restart. Or copy `.env.example` to `.env` and paste the key after the equals sign. `export ANTHROPIC_API_KEY=...` in Terminal still works and wins over the file. Each of you does this on your own laptop; never commit or paste the key in chat.
