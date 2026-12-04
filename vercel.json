@@ -1,0 +1,8 @@
+{
+  "buildCommand": "mkdir -p dist && cp -r public/. dist/ && rm -f dist/keys.html",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/report", "destination": "/report.html" },
+    { "source": "/api/:path*", "destination": "/api/index" }
+  ]
+}
