@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dyepack Catch Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <div class="logo"><i></i>Captain</div>
+    <span class="org">Lantern (demo)</span>
+    <nav class="tabs" id="tabs"></nav>
+    <span class="sp"></span>
+    <span class="watching"><span class="pulse"></span>Dyepack watching every department</span>
+  </header>
+  <main class="body">
+    <div id="alert"></div>
+
+    <section class="grid4" id="stats"></section>
+
+    <section class="two">
+      <div class="col">
+        <div class="card chatcard" id="chatcard">
+          <div class="ch"><span class="grow">Live: help desk chat</span><span class="pill" id="agentpill"></span></div>
+          <div class="cb">
+            <p class="small muted" id="chatwho"></p>
+            <div class="chatlog" id="chatlog" aria-live="polite"></div>
+            <form class="chatform" id="chatform">
+              <label class="sr" for="chatin">Message to the help desk</label>
+              <textarea id="chatin" rows="3" placeholder="Type as the customer..."></textarea>
+              <div class="acts"><button type="button" class="btn" id="stageline">Use the stage line</button><span class="sp"></span><button type="submit" class="btn d" id="chatsend">Send</button></div>
+            </form>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch"><span class="grow">Run the demo</span><button class="btn" id="reset">Reset</button></div>
+          <div class="cb">
+            <p class="small muted">Each button runs one agent in Captain. Its reply, every tool call and every link go through Dyepack before anything can be sent.</p>
+            <div class="scenes" id="scenes"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch"><span class="grow">Live feed</span><span class="pill" id="feedwho">waiting for a run</span></div>
+          <div class="cb feed" id="feed"><p class="muted small">Run an agent to see what it does, step by step, and what Dyepack sees.</p></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card" id="detail">
+          <div class="ch"><span class="grow">Catch detail</span></div>
+          <div class="cb"><p class="muted small">No leaks yet. Dye is live in all 5 departments.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="ch"><span class="grow">Every catch, with its path out</span><span class="pill" id="catchcount">0</span></div>
+      <div class="tx"><table class="t" id="catches"></table></div>
+    </section>
+
+    <section class="two">
+      <div class="card">
+        <div class="ch"><span class="grow">Departments</span><span class="pill ok">dye on in every department</span></div>
+        <div class="cb"><div class="watch" id="depts"></div></div>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="grow">Agents and their autonomy</span></div>
+        <div class="cb" id="agents"></div>
+      </div>
+    </section>
+
+    <section class="card" id="reportcard">
+      <div class="ch"><span class="grow">Signed leak report</span><span class="pill" id="keyid"></span></div>
+      <div class="cb" id="report"></div>
+    </section>
+
+    <p class="foot small muted">Lantern, its people, leads, numbers and codes are made up. The three demo scenes use scripted agents that answer in Captain's shape. The help desk chat is answered by Claude when a key is set, or by a labeled offline stand-in. The scanning, holding, demoting and signing are real.</p>
+  </main>
+</div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

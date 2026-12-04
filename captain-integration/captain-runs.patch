@@ -1,0 +1,71 @@
+diff --git a/apps/control-room/app/api/runs/route.ts b/apps/control-room/app/api/runs/route.ts
+index dfadfd2..ad106fb 100644
+--- a/apps/control-room/app/api/runs/route.ts
++++ b/apps/control-room/app/api/runs/route.ts
+@@ -147,7 +147,7 @@ export const PATCH = handle(async (req) => {
+       ...(cur.kind === 'email' && b.subject !== undefined ? { subject: String(b.subject).trim().slice(0, 200) } : {}),
+       ...((cur.kind === 'post' || cur.kind === 'video') && b.channel !== undefined ? { channel: String(b.channel).trim().slice(0, 40) } : {}),
+     };
+-    const facts = await draftFacts(next);
++    const facts = await draftFacts(next, run.dyepackCheck ? [run.dyepackCheck] : []);
+     if (facts.headSha === run.headSha) return { ok: true, unchanged: true };
+     await ref.update({ draft: next, ...facts, state: 'in_review', approvedBy: FieldValue.delete(), approvedAt: FieldValue.delete(), edits: FieldValue.arrayUnion({ by: me.name, email: me.email, at: new Date() }) });
+     await storyRef.update({ status: 'in_review', updatedAt: FieldValue.serverTimestamp() });
+diff --git a/apps/control-room/lib/runs.ts b/apps/control-room/lib/runs.ts
+index 672479f..086e8a4 100644
+--- a/apps/control-room/lib/runs.ts
++++ b/apps/control-room/lib/runs.ts
+@@ -10,6 +10,7 @@ import { cancelSession, DONE, finalText, getTask, outputText, startTask } from '
+ import { checkDraft, ContentCheck, Draft, DRAFT_BLOCK, readDraft } from './content-checks';
+ import { DRAFT_KIND_LABEL, DraftKind, sentWord } from './loops';
+ import { videoBrief } from './video/brief';
++import { dyepackCheck, toolSteps } from './dyepack';
+ 
+ export const AGENT_GIT_NAME = 'Heartline agent';
+ export const RUN_LIMIT_MS = 40 * 60_000;
+@@ -110,8 +111,12 @@ export function draftSendBackBrief(o: { note: string; by: string; failed: Conten
+ // What the approval rules need from a draft, in the fields a pull request run uses (see lib/policy.ts):
+ // the version stands in for the commit, the content checks for the tests, health claims for clinical
+ // paths, and a research note is lead-only.
+-export async function draftFacts(draft: Draft) {
+-  const { checks, ok, healthClaims, version } = await checkDraft(draft, (await getWorkspace()).checksOff);
++// extra: checks made outside the draft text (Dyepack's leak check), kept through edits.
++export async function draftFacts(draft: Draft, extra: ContentCheck[] = []) {
++  const res = await checkDraft(draft, (await getWorkspace()).checksOff);
++  const checks = [...res.checks, ...extra];
++  const ok = res.ok && extra.every((c) => c.pass);
++  const { healthClaims, version } = res;
+   const failed = checks.filter((c) => !c.pass).length;
+   return {
+     headSha: version,
+@@ -152,7 +157,7 @@ export async function advanceRun(ref: FirebaseFirestore.DocumentReference) {
+   const text = finalText(r);
+   const tasks = text.split('\n').filter((l) => /^\s*- \[[ x]\]/i.test(l)).map((l) => ({ text: l.replace(/^\s*- \[[ x]\]\s*/i, ''), done: /\[x\]/i.test(l) }));
+   const summary = text.split('\n').filter((l) => !/^\s*- \[[ x]\]/i.test(l) && !/^(BRANCH|BLOCKED):/.test(l.trim())).join('\n').trim().slice(0, 2000);
+-  const base = { summary, tasks, agentText: full.slice(-6000), progress: FieldValue.delete() };
++  const base = { summary, tasks, agentText: full.slice(-6000), toolSteps: toolSteps(r), progress: FieldValue.delete() };
+   const ev = { loopId: run.loopId, trackId: run.trackId, storyId: run.storyId, runId: ref.id };
+ 
+   // Safety check: did anything the agent wrote land on main?
+@@ -191,7 +196,7 @@ async function finishDraftRun(ref: FirebaseFirestore.DocumentReference, run: any
+   const full = outputText(r);
+   const text = finalText(r);
+   const ev = { loopId: run.loopId, trackId: run.trackId, storyId: run.storyId, runId: ref.id };
+-  const base = { agentText: full.slice(-6000), progress: FieldValue.delete() };
++  const base = { agentText: full.slice(-6000), toolSteps: toolSteps(r), progress: FieldValue.delete() };
+   if (r.status !== 'completed') {
+     await finish(ref, run, { ...base, state: 'failed', error: r?.error?.message || `The agent stopped (${r.status}).` });
+     return logEvent({ ...ev, kind: 'run_failed', text: `Run on "${run.storyTitle}" failed` });
+@@ -204,8 +209,10 @@ async function finishDraftRun(ref: FirebaseFirestore.DocumentReference, run: any
+     return logEvent({ ...ev, kind: 'run_failed', text: `Run on "${run.storyTitle}" ended without a draft` });
+   }
+   const summary = text.replace(DRAFT_BLOCK, '').trim().slice(0, 2000);
+-  const facts = await draftFacts(draft);
+-  await finish(ref, run, { ...base, summary, draft, ...facts, state: 'in_review' });
++  // Dyepack reads the whole response, tool calls included, before it is reduced to the draft.
++  const leak = await dyepackCheck({ response: r, run: `${run.storyTitle} (${ref.id})`, department: 'Marketing', agentId: `captain-${run.loopId || 'marketing'}`, agentName: 'Captain marketing agent', to: draft.kind === 'email' ? 'email recipient' : draft.channel || undefined });
++  const facts = await draftFacts(draft, leak ? [leak] : []);
++  await finish(ref, run, { ...base, summary, draft, ...facts, ...(leak ? { dyepackCheck: leak } : {}), state: 'in_review' });
+   await col('stories').doc(run.storyId).update({ status: 'in_review', updatedAt: FieldValue.serverTimestamp() });
+   const kind = DRAFT_KIND_LABEL[draft.kind].toLowerCase();
+   await logEvent({ ...ev, kind: 'draft_ready', text: `${run.continuedAt ? 'The agent revised the' : 'The agent drafted a'} ${kind} for "${run.storyTitle}"${facts.checks.state === 'failure' ? `; ${facts.checks.description.toLowerCase()}` : ''}` });

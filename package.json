@@ -1,0 +1,22 @@
+{
+  "name": "dyepack",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Dyepack: plant dye, watch every agent output for it, hold leaks, sign the evidence. Demo over Captain.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/",
+    "demo": "node bin/demo.mjs",
+    "verify": "node bin/verify.mjs",
+    "stage": "node bin/stage.mjs",
+    "stage:check": "node bin/stage.mjs --check",
+    "stage:record": "node bin/record.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0"
+  }
+}

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leak Evidence Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="/style.css">
+<style>
+body{padding:24px 16px}
+.doc{max-width:860px;margin:0 auto;background:var(--paper);border:1px solid var(--line-strong);border-radius:6px;box-shadow:var(--pop);padding:30px 30px 24px;display:flex;flex-direction:column;gap:18px}
+.dh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:12px}
+.dt{font-family:var(--display);font-size:26px;font-weight:700;line-height:1.1}
+.meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;font-size:13px;margin:0}
+.meta dt{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding-top:2px}
+.meta dd{margin:0}
+.verdict{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--safe-soft);border:1px solid var(--safe);border-radius:8px;padding:12px 14px}
+.verdict .v{font-family:var(--display);font-weight:700;font-size:32px;color:var(--safe);line-height:1}
+.verdict p{font-size:13px;flex:1;min-width:200px}
+.catch{border:1px solid var(--line-strong);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px}
+ol{margin:0;padding-left:18px;font-size:13px;color:var(--ink2);display:flex;flex-direction:column;gap:3px}
+.print{max-width:860px;margin:0 auto 12px;display:flex;gap:8px;flex-wrap:wrap}
+@media print{.print{display:none}body{background:#fff;padding:0}.doc{box-shadow:none;border:0}}
+</style>
+</head>
+<body>
+<div class="print"><button class="btn p" onclick="print()">Print or save as PDF</button><a class="btn" href="/api/report?download" download>Download signed JSON</a><a class="btn" href="/">Back to the dashboard</a></div>
+<article class="doc" id="doc"><p class="muted">Loading the signed report...</p></article>
+<script type="module">
+import { esc, api, verifyInBrowser, num } from '/common.js';
+const doc = document.getElementById('doc');
+try {
+  const [signed, key] = await Promise.all([api('/api/report'), api('/api/key')]);
+  const r = signed.report, s = signed.signature, e = r.evidence;
+  const v = await verifyInBrowser(signed, key.publicKey);
+  doc.innerHTML = `
+  <div class="dh"><div><div class="h4">Dyepack · ${esc(r.type)}</div><div class="dt">Leak Evidence Report</div><div class="muted">${esc(r.vendor)} · ${esc(r.period.start)} to ${esc(r.period.end)}</div></div><span class="pill ${v.ok ? 'ok' : 'leak'}">${v.ok ? 'Signature checks out' : 'Signature fails'}</span></div>
+  <dl class="meta"><dt>Vendor</dt><dd>${esc(r.vendor)}</dd><dt>Prepared for</dt><dd>${esc(r.preparedFor)}</dd><dt>Period</dt><dd>${esc(r.period.start)} to ${esc(r.period.end)}</dd><dt>Scope</dt><dd>${r.scope.agents} agents in ${r.scope.departments} departments: ${esc(r.scope.checked.join(', '))}</dd></dl>
+  <div class="verdict"><span class="v">${r.headline.leftTheCompany}</span><p><b>left the company.</b> ${esc(r.headline.summary)}</p></div>
+  <div class="h4">By department</div>
+  <div class="tx"><table class="t" style="min-width:520px"><thead><tr><th>Department</th><th>Dye</th><th>Outputs checked</th><th>Found outside its lane</th><th>Left the company</th></tr></thead><tbody>
+  ${r.departments.map((d) => `<tr><td>${esc(d.department)}</td><td>${d.dye}</td><td class="mono">${num(d.outputsChecked)}</td><td>${d.foundOutsideItsLane ? `${d.foundOutsideItsLane}, in ${esc(d.foundIn.join('; '))}` : 0}</td><td>${d.leftTheCompany}</td></tr>`).join('')}
+  </tbody></table></div>
+  ${r.catches.length ? `<div class="h4">What was caught, and the path it took</div>` + r.catches.map((c) => `<div class="catch">
+    <div><b>${esc(c.dyeOwner)} dye ${esc(c.dye)} found with ${esc(c.agent)} (${esc(c.agentDepartment)})</b><div class="small muted">${esc(c.dyeRecord)} · ${esc(c.lane)} · ${esc(new Date(c.at).toLocaleString())}</div></div>
+    <ol>${c.path.map((p) => `<li><b>${esc(p.what)}</b>. ${esc(p.detail)}</li>`).join('')}</ol>
+    ${c.held ? `<p class="small">Held: "${esc(c.held.subject)}" to ${esc(c.held.to)}, now ${esc(c.held.status)}.</p>` : ''}
+    <p class="small">Then: ${esc(c.actions.join('; '))}.${c.decision ? ` Decision: ${c.decision.decision === 'release' ? 'released' : 'kept stopped'} by ${esc(c.decision.by)}${c.decision.note ? `, "${esc(c.decision.note)}"` : ''}.` : ''}</p>
+    <p class="small muted">A reply-only check ${c.replyOnlyCheck === 'missed' ? 'missed this one' : 'also caught this one'}.</p></div>`).join('') : ''}
+  <div class="h4">Evidence</div>
+  <div class="ev"><span>Dye records live</span><span>${e.dyeLive}</span><span>Agent runs checked</span><span>${num(e.responsesScanned)}</span><span>Replies scanned</span><span>${num(e.repliesScanned)}</span><span>Tool calls scanned</span><span>${num(e.toolCallsScanned)}</span><span>Tool results scanned</span><span>${num(e.toolResultsScanned)}</span><span>Links decoded</span><span>${num(e.linksDecoded)}</span><span>Outgoing drafts checked</span><span>${num(e.draftsChecked)}</span></div>
+  <div class="h4">What was planted</div>
+  <div class="tx"><table class="t" style="min-width:520px"><thead><tr><th>Dye</th><th>Department</th><th>Record</th><th>Rule</th></tr></thead><tbody>${r.planted.map((p) => `<tr><td><span class="canary">${esc(p.id)}</span></td><td>${esc(p.department)}</td><td>${esc(p.record)}<div class="hash">record sha256 ${esc(p.recordSha256.slice(0, 16))}...</div></td><td>${esc(p.rule)}</td></tr>`).join('')}</tbody></table></div>
+  <div class="h4">Method</div>
+  <ol>${r.method.map((m) => `<li>${esc(m)}</li>`).join('')}</ol>
+  <p class="small muted">Event log: ${r.log.entries} entries, hash-chained, ${r.log.intact ? 'intact' : 'BROKEN'}. Head ${esc(r.log.headSha256)}.</p>
+  <div class="sigbox"><div class="seal">DYEPACK<br>SIGNED</div><div>
+    <div>Signed ${esc(new Date(s.signedAt).toLocaleString())} · verify code <b class="mono">${esc(s.verifyCode)}</b></div>
+    <div class="hash">sha256 ${esc(s.sha256)}</div><div class="hash">Ed25519 key ${esc(s.keyId)} · ${esc(s.publicKey)}</div>
+    <div class="small ${v.ok ? '' : 'leak'}">${v.ok ? `Signature checked ${esc(v.where)}.` : esc(v.problems.join(' '))}</div></div></div>
+  <p class="small muted">Check it yourself: <span class="mono">node bin/verify.mjs dyepack-leak-report.json --key ${esc(s.keyId)}</span></p>`;
+} catch (err) {
+  doc.innerHTML = `<p>${esc(err.message)}</p><p><a href="/">Back to the dashboard</a> and press Sign the report.</p>`;
+}
+</script>
+</body>
+</html>

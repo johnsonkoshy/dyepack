@@ -1,0 +1,4 @@
+data/
+*.pem
+dyepack-leak-report.json
+node_modules/
