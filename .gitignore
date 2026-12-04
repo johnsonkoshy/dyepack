@@ -3,3 +3,5 @@ data/
 dyepack-leak-report.json
 node_modules/
 .env
+.vercel/
+dist/
