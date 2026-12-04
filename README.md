@@ -19,7 +19,7 @@ Built for the super{set} hackathon, "Making Agents Reliable in the Enterprise" (
 
 [![Watch the Captain + Dyepack launch video](docs/video/poster.jpg)](docs/video/captain-dyepack-launch.mp4)
 
-[Watch the launch video (2:03)](docs/video/captain-dyepack-launch.mp4). A full 1080p copy is on the [Releases page](../../releases).
+[Watch the launch video (2:03)](docs/video/captain-dyepack-launch.mp4).
 
 ## Run the demo
 
