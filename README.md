@@ -34,7 +34,7 @@ npm run stage
 
 `npm run stage` runs the whole flow headless first and prints `ok` for each step (planted record, the agent's answer, the catch, the hold, the demotion, the signed report, verify, a tampered copy failing), then serves the dashboard at http://127.0.0.1:4310.
 
-Without an API key, a labeled offline stand-in plays the help desk agent. To use Claude live, set `ANTHROPIC_API_KEY` before `npm run stage`.
+Without an API key, a labeled offline stand-in plays the help desk agent. To use Claude live, add your key on the local Keys page at http://127.0.0.1:4310/keys (it writes a git-ignored `.env`), or copy `.env.example` to `.env` and paste it there. An `export ANTHROPIC_API_KEY=...` in Terminal also works.
 
 Other commands:
 

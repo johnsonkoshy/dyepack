@@ -58,6 +58,8 @@ npm run stage:check   # end-to-end stage flow, exit 1 on any failure
 npm start             # dashboard at http://127.0.0.1:4310
 ```
 
+**Anthropic key for the live help desk agent:** run `npm run stage`, open http://127.0.0.1:4310/keys, paste the key and press Save key. It's saved to `.env` in the repo folder (git-ignored, never committed) and works right away, no restart. Or copy `.env.example` to `.env` and paste the key after the equals sign. `export ANTHROPIC_API_KEY=...` in Terminal still works and wins over the file. Each of you does this on your own laptop; never commit or paste the key in chat.
+
 `ANTHROPIC_API_KEY` is optional; without it a labeled offline stand-in answers. More detail: [docs/how-it-works.md](docs/how-it-works.md) (read only, it's in Lane A's folder).
 
 ## What's real and what's scripted

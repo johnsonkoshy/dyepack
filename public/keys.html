@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dyepack keys</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="/style.css">
+<style>
+.keys{max-width:560px;margin:24px auto}
+.keys label{font-weight:600;font-size:15px}
+.keys input{font:inherit;font-family:var(--mono);font-size:14px;width:100%;border:1px solid var(--line-strong);border-radius:8px;padding:10px 12px;background:var(--panel);color:var(--ink)}
+.keys .state{border-radius:9px;padding:10px 12px;font-size:14px}
+.keys .state.ok{background:var(--safe-soft);border:1px solid var(--safe);color:var(--safe)}
+.keys .state.no{background:var(--warn-soft);border:1px solid var(--warn);color:var(--warn)}
+.keys .state.bad{background:var(--dye-soft);border:1px solid var(--dye);color:var(--dye)}
+.keys ol{margin:0;padding-left:20px;font-size:13px;color:var(--ink2);display:flex;flex-direction:column;gap:3px}
+</style>
+</head>
+<body>
+<div class="app keys">
+  <header class="bar"><div class="logo"><i></i>Captain</div><span class="org">Lantern (demo)</span><span class="sp"></span><a class="btn" href="/">Back to the dashboard</a></header>
+  <main class="body">
+    <section class="card">
+      <div class="ch"><span class="grow">Keys for the live help desk agent</span><span class="pill" id="where">this computer only</span></div>
+      <form class="cb" id="form" autocomplete="off">
+        <div class="state" id="state">Checking...</div>
+        <label for="key">Anthropic API key</label>
+        <input id="key" type="password" placeholder="sk-ant-..." spellcheck="false" autocomplete="off">
+        <div class="acts"><button class="btn p" type="submit" id="save">Save key</button><span class="sp"></span><button class="btn" type="button" id="show">Show</button></div>
+        <ol>
+          <li>Saved to <span class="mono">.env</span> in the dyepack folder on this computer. Git ignores it, so it never goes into the repo.</li>
+          <li>Works right away: the help desk chat switches from the offline stand-in to Claude. No restart.</li>
+          <li>This page never shows the key again, only its last 4 characters.</li>
+        </ol>
+      </form>
+    </section>
+  </main>
+</div>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+function show(s, msg) {
+  const el = $('state');
+  if (msg) { el.className = 'state bad'; el.textContent = msg; return; }
+  if (!s.set) { el.className = 'state no'; el.textContent = 'No key yet. The help desk chat uses the labeled offline stand-in.'; return; }
+  el.className = 'state ok';
+  el.textContent = `${s.saved ? 'Saved. ' : ''}Key set (ends in ${s.endsIn}, from the ${s.source}). The help desk chat uses Claude.${s.looksLikeAnthropic === false ? ' It doesn\'t start with sk-ant-, so check it is an Anthropic key.' : ''}`;
+}
+fetch('/api/keys').then((r) => r.json()).then((s) => show(s)).catch(() => show(null, 'Could not reach the Dyepack server.'));
+$('show').addEventListener('click', () => { const i = $('key'); i.type = i.type === 'password' ? 'text' : 'password'; $('show').textContent = i.type === 'password' ? 'Show' : 'Hide'; });
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('save').disabled = true;
+  try {
+    const r = await fetch('/api/keys', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ anthropicApiKey: $('key').value }) });
+    const j = await r.json();
+    if (!r.ok) return show(null, j.error || 'Could not save the key.');
+    $('key').value = ''; $('key').type = 'password'; $('show').textContent = 'Show';
+    show(j);
+  } catch { show(null, 'Could not reach the Dyepack server.'); }
+  finally { $('save').disabled = false; }
+});
+</script>
+</body>
+</html>

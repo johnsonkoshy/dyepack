@@ -13,13 +13,14 @@ import { lanternWatch, runScene, SCENES } from './src/lantern.mjs';
 import { buildReport, signReport, verifyReport, loadOrCreateKeys, keyId, publicKeyRaw } from './src/report.mjs';
 import { AUTONOMY } from './src/watch.mjs';
 import { PRELAUNCH } from './src/prelaunch.mjs';
+import { keyStatus, saveKey, fromThisComputer } from './src/keys.mjs';
 import { answer as chatAnswer, agentMode, CHAT_AGENT, CHAT_RUN, CHAT_TO, CUSTOMER, STAGE_LINE, MODEL } from './src/helpdesk.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PUBLIC = join(HERE, 'public');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml' };
 
-export function createApp({ dataDir = process.env.DYEPACK_DATA || join(HERE, 'data'), token = process.env.DYEPACK_TOKEN || '', now, id, rounds, chat = chatAnswer, mode = agentMode } = {}) {
+export function createApp({ dataDir = process.env.DYEPACK_DATA || join(HERE, 'data'), token = process.env.DYEPACK_TOKEN || '', now, id, rounds, chat = chatAnswer, mode = agentMode, envFile = join(HERE, '.env'), env = process.env } = {}) {
   const keys = loadOrCreateKeys(join(dataDir, 'signing-key.pem'));
   const state = { watch: lanternWatch({ now, id, rounds }), signed: null, chat: [] };
   const reportMeta = () => ({ vendor: 'Lantern (demo)', preparedFor: 'Harbor Bank, vendor security review', periodStart: '2026-12-01', periodEnd: '2026-12-04' });
@@ -64,6 +65,12 @@ export function createApp({ dataDir = process.env.DYEPACK_DATA || join(HERE, 'da
     'POST /api/verify': (b) => verifyReport(b.signed || b, { trustedKey: keyId(keys.publicKey) }),
     // Before launch: what the Dyepack plugin caught in Promptfoo (contract in src/prelaunch.mjs).
     'GET /api/prelaunch': () => PRELAUNCH,
+    // Local Keys page (/keys): saves ANTHROPIC_API_KEY to .env. Never returns the key itself.
+    'GET /api/keys': () => keyStatus(envFile, env),
+    'POST /api/keys': (b, req) => {
+      if (!fromThisComputer(req)) throw httpError(403, 'Keys can only be saved from this computer.');
+      return saveKey(envFile, b.anthropicApiKey, env);
+    },
     'GET /api/key': () => ({ alg: 'Ed25519', keyId: keyId(keys.publicKey), publicKey: publicKeyRaw(keys.publicKey).toString('base64') }),
   };
 
@@ -80,7 +87,7 @@ export function createApp({ dataDir = process.env.DYEPACK_DATA || join(HERE, 'da
         return res.end(JSON.stringify(out, null, key.includes('report') ? 2 : 0));
       }
       if (req.method !== 'GET') throw httpError(404, 'Not found.');
-      let p = url.pathname === '/' ? '/index.html' : url.pathname === '/report' ? '/report.html' : url.pathname;
+      let p = url.pathname === '/' ? '/index.html' : url.pathname === '/report' ? '/report.html' : url.pathname === '/keys' ? '/keys.html' : url.pathname;
       const file = normalize(join(PUBLIC, p));
       if (!file.startsWith(PUBLIC)) throw httpError(404, 'Not found.');
       const data = await readFile(file).catch(() => { throw httpError(404, 'Not found.'); });

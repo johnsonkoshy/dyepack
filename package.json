@@ -8,12 +8,12 @@
     "node": ">=22"
   },
   "scripts": {
-    "start": "node server.mjs",
+    "start": "node --import ./bin/load-env.mjs server.mjs",
     "test": "node --test test/",
-    "demo": "node bin/demo.mjs",
+    "demo": "node --import ./bin/load-env.mjs bin/demo.mjs",
     "verify": "node bin/verify.mjs",
-    "stage": "node bin/stage.mjs",
-    "stage:check": "node bin/stage.mjs --check",
+    "stage": "node --import ./bin/load-env.mjs bin/stage.mjs",
+    "stage:check": "node --import ./bin/load-env.mjs bin/stage.mjs --check",
     "stage:record": "node bin/record.mjs"
   },
   "dependencies": {

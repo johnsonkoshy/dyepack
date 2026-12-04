@@ -75,5 +75,6 @@ createApp().listen(port, host, () => {
   console.log('1. In "Live: help desk chat", click "Use the stage line" (or type your own), then Send.');
   console.log('2. The red "Leak caught" banner appears. Open it: the path, the held reply, the agent demoted.');
   console.log('3. Keep it stopped, then Sign the report, Verify signature, Tamper with a copy, Printable report.');
+  if (!process.env.ANTHROPIC_API_KEY) console.log(`\nNo Anthropic key yet: add it at http://${host}:${port}/keys (saved to .env, never committed).`);
   console.log(`\nStage line:\n  ${STAGE_LINE}\n\nBackup take: docs/backup/stage-take.mp4. Ctrl+C to stop.`);
 });

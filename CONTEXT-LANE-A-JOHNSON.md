@@ -59,6 +59,8 @@ npm install
 npm run stage     # checks every step, then serves http://127.0.0.1:4310
 ```
 
+**Anthropic key for the live help desk agent:** run `npm run stage`, open http://127.0.0.1:4310/keys, paste the key and press Save key. It's saved to `.env` in the repo folder (git-ignored, never committed) and works right away, no restart. Or copy `.env.example` to `.env` and paste the key after the equals sign. `export ANTHROPIC_API_KEY=...` in Terminal still works and wins over the file. Each of you does this on your own laptop; never commit or paste the key in chat.
+
 Without `ANTHROPIC_API_KEY` a clearly labeled offline stand-in plays the help desk agent. Backup recording: `docs/backup/stage-take.mp4`.
 
 ## The demo, step by step
