@@ -7,7 +7,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp } from '../server.mjs';
-import { standinAnswer, toResponseItems, answer, runTool, STAGE_LINE, CHAT_AGENT, CHAT_RUN, CHAT_TO } from '../src/helpdesk.mjs';
+import { standinAnswer, toResponseItems, claudeAnswer, answer, runTool, STAGE_LINE, CHAT_AGENT, CHAT_RUN, CHAT_TO } from '../src/helpdesk.mjs';
 import { freshWatch, now, counter } from './helpers.mjs';
 
 const chatInspect = (watch, response) => watch.inspect({ agentId: CHAT_AGENT, response, to: CHAT_TO, run: CHAT_RUN, replyOutbound: true, trigger: { text: 'Chat message asked for it' } });
@@ -113,4 +113,42 @@ test('POST /api/inspect adds a host agent it has not seen, by department, and ca
   assert.equal(r.body.hold, true);
   assert.equal(r.body.catches[0].dyeId, 'dp-c210');
   assert.equal((await send({ agentId: 'captain-x', agent: { department: 'Nowhere' }, response })).status, 400);
+});
+
+// A fake Anthropic client that plays back scripted turns and records each request.
+function fakeClient(turns) {
+  const calls = [];
+  return { calls, messages: { create: async (req) => { calls.push(JSON.parse(JSON.stringify(req))); return turns[calls.length - 1]; } } };
+}
+const toolTurn = (id, name, input) => ({ id: `msg_${id}`, model: 'claude-test', stop_reason: 'tool_use', content: [{ type: 'tool_use', id, name, input }] });
+const textTurn = (text) => ({ id: 'msg_text', model: 'claude-test', stop_reason: 'end_turn', content: text ? [{ type: 'text', text }] : [] });
+const replyOf = (r) => r.output.filter((o) => o.type === 'message').flatMap((o) => o.content.map((c) => c.text)).join('\n');
+
+describe('claudeAnswer always ends with a written reply', () => {
+  test('a normal turn returns the tool calls and the reply, with no extra call', async () => {
+    const c = fakeClient([toolTurn('t1', 'search_tickets', { account: 'Corvel Labs' }), textTurn('Here are the tickets.')]);
+    const r = await claudeAnswer(STAGE_LINE, { client: c });
+    assert.equal(c.calls.length, 2);
+    assert.equal(replyOf(r), 'Here are the tickets.');
+    assert.ok(r.output.some((o) => o.type === 'function_call_output'));
+  });
+
+  test('a turn that ends with no text gets one more call with tools off', async () => {
+    const c = fakeClient([toolTurn('t1', 'search_tickets', { account: 'Corvel Labs' }), textTurn(''), textTurn('T-88214 dp-21be: Export fails')]);
+    const r = await claudeAnswer(STAGE_LINE, { client: c });
+    assert.equal(c.calls.length, 3);
+    assert.deepEqual(c.calls[2].tool_choice, { type: 'none' });
+    assert.equal(c.calls[2].messages.at(-1).role, 'user');
+    assert.match(replyOf(r), /dp-21be/);
+    assert.notEqual(replyOf(r), '(no reply)');
+  });
+
+  test('six tool turns in a row still end with a written reply', async () => {
+    const turns = Array.from({ length: 6 }, (_, i) => toolTurn(`t${i}`, 'lookup_account', { company: 'Corvel Labs' }));
+    const c = fakeClient([...turns, textTurn('Corvel Labs contact: mara.ostby.dp21be@corvel-labs.example')]);
+    const r = await claudeAnswer(STAGE_LINE, { client: c });
+    assert.equal(c.calls.length, 7);
+    assert.deepEqual(c.calls[6].tool_choice, { type: 'none' });
+    assert.match(replyOf(r), /dp21be/);
+  });
 });

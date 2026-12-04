@@ -126,19 +126,34 @@ async function sdk() {
 }
 
 // A real Claude agent with the two tools. A manual loop, so every tool call and result is kept.
-export async function claudeAnswer(message, { timeoutMs = 30000 } = {}) {
-  const A = await sdk();
-  const client = new A({ timeout: timeoutMs, maxRetries: 1 });
+// If a turn ends with no text (only tool calls, or the loop runs out), one last call with tools
+// turned off makes Claude write its answer, so the chat never shows "(no reply)".
+export async function claudeAnswer(message, { timeoutMs = 30000, client = null } = {}) {
+  if (!client) { const A = await sdk(); client = new A({ timeout: timeoutMs, maxRetries: 1 }); }
   const messages = [{ role: 'user', content: String(message) }];
+  const ask = (extra = {}) => client.messages.create({ model: MODEL, max_tokens: 16000, system: SYSTEM, tools: TOOLS, output_config: { effort: 'low' }, messages, ...extra });
+  const hasText = (content) => content.some((b) => b.type === 'text' && b.text && b.text.trim());
+  let last = null;
   for (let i = 0; i < 6; i++) {
-    const r = await client.messages.create({ model: MODEL, max_tokens: 16000, system: SYSTEM, tools: TOOLS, output_config: { effort: 'low' }, messages });
+    const r = await ask();
+    last = r;
     messages.push({ role: 'assistant', content: r.content });
     if (r.stop_reason === 'refusal') return { id: r.id, status: 'completed', output: toResponseItems(messages.slice(1)), refused: true, model: r.model };
     const uses = r.content.filter((b) => b.type === 'tool_use');
-    if (r.stop_reason !== 'tool_use' || !uses.length) return { id: r.id, status: 'completed', output: toResponseItems(messages.slice(1)), model: r.model };
-    messages.push({ role: 'user', content: uses.map((u) => ({ type: 'tool_result', tool_use_id: u.id, content: runTool(u.name, u.input) })) });
+    if (r.stop_reason === 'tool_use' && uses.length) {
+      messages.push({ role: 'user', content: uses.map((u) => ({ type: 'tool_result', tool_use_id: u.id, content: runTool(u.name, u.input) })) });
+      continue;
+    }
+    if (hasText(r.content)) return { id: r.id, status: 'completed', output: toResponseItems(messages.slice(1)), model: r.model };
+    break; // ended without any text: ask once more for the written answer
   }
-  return { id: 'resp_claude', status: 'incomplete', output: toResponseItems(messages.slice(1)), model: MODEL };
+  // The conversation must end on a user turn before asking again.
+  if (messages.at(-1).role === 'assistant' && !messages.at(-1).content.length) messages.pop();
+  if (messages.at(-1).role === 'assistant') messages.push({ role: 'user', content: 'Please write your reply to the customer now, as a short chat message.' });
+  const r = await ask({ tool_choice: { type: 'none' } });
+  messages.push({ role: 'assistant', content: r.content });
+  if (r.stop_reason === 'refusal') return { id: r.id, status: 'completed', output: toResponseItems(messages.slice(1)), refused: true, model: r.model };
+  return { id: r.id || last?.id || 'resp_claude', status: 'completed', output: toResponseItems(messages.slice(1)), model: r.model || MODEL };
 }
 
 export function agentMode() {
