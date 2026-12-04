@@ -43,6 +43,7 @@ The page opens on Lantern, a made-up company with 9 agents in 5 departments and 
 5. **Sign the report**, **Verify signature** (checked in the browser with WebCrypto), then **Tamper with a copy** to show the signature fail. **Printable report** is the page a vendor would attach.
 
 ![Leak caught](screenshots/02-leak-caught.png)
+![Before launch, inside Promptfoo](screenshots/10-before-launch.png)
 ![Every catch](screenshots/04-every-catch.png)
 ![Signed report](screenshots/05-report-verified.png)
 

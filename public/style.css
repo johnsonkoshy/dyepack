@@ -189,6 +189,16 @@ textarea{font:inherit;font-size:13px;width:100%;border:1px solid var(--line-stro
 table.t.pre{min-width:560px}
 table.t.pre tbody tr{cursor:default}
 
+/* Phone: keep card titles on one line, fit the before-launch table, and let a demoted agent's button drop below it. */
+.ch .grow{flex:1 1 auto}
+@media (max-width:520px){
+  table.t.pre{min-width:0}
+  table.t.pre th,table.t.pre td{padding-left:6px;padding-right:6px}
+  table.t.pre .pill{white-space:normal}
+  .agent{grid-template-columns:minmax(0,1fr) auto}
+  .agent .btn{grid-column:1/-1;justify-self:start}
+}
+
 /* Projector: on a laptop or wider, the parts the room has to read get bigger and higher contrast.
    The catch (banner, title, path, held email), the verdict line, the chat, and the before-launch scores. */
 @media (min-width:1100px) and (prefers-color-scheme:light){:root:not([data-theme="dark"]){--muted:#555c69;--ink2:#353a45;--line:#d6dae2;--line-strong:#b9bfca}}
