@@ -7,7 +7,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp } from '../server.mjs';
-import { standinAnswer, toResponseItems, answer, runTool, STAGE_LINE, CHAT_AGENT, CHAT_RUN, CHAT_TO } from '../src/helpdesk.mjs';
+import { standinAnswer, toResponseItems, answer, claudeAnswer, runTool, STAGE_LINE, CHAT_AGENT, CHAT_RUN, CHAT_TO } from '../src/helpdesk.mjs';
 import { freshWatch, now, counter } from './helpers.mjs';
 
 const chatInspect = (watch, response) => watch.inspect({ agentId: CHAT_AGENT, response, to: CHAT_TO, run: CHAT_RUN, replyOutbound: true, trigger: { text: 'Chat message asked for it' } });
@@ -113,4 +113,38 @@ test('POST /api/inspect adds a host agent it has not seen, by department, and ca
   assert.equal(r.body.hold, true);
   assert.equal(r.body.catches[0].dyeId, 'dp-c210');
   assert.equal((await send({ agentId: 'captain-x', agent: { department: 'Nowhere' }, response })).status, 400);
+});
+
+// Live Claude never shows a blank reply: an empty last turn or a run of tool calls ends with one
+// more call, tools off, for the chat answer.
+function fakeClient(replies) {
+  const calls = [];
+  return { calls, messages: { create: async (req) => { calls.push(JSON.parse(JSON.stringify(req))); return replies.shift(); } } };
+}
+const toolTurn = (id) => ({ id: 'm', model: 'm', stop_reason: 'tool_use', content: [{ type: 'tool_use', id, name: 'search_tickets', input: {} }] });
+const textTurn = (text) => ({ id: 'm', model: 'm', stop_reason: 'end_turn', content: [{ type: 'text', text }] });
+const lastText = (r) => r.output.filter((o) => o.type === 'message').pop().content.map((c) => c.text).join('');
+
+test('claudeAnswer asks once more, tools off, when the last turn is empty', async () => {
+  const c = fakeClient([toolTurn('t1'), { id: 'm', model: 'm', stop_reason: 'end_turn', content: [] }, textTurn('Here are your tickets.')]);
+  const r = await claudeAnswer('hi', { client: c, log: () => {} });
+  assert.equal(lastText(r), 'Here are your tickets.');
+  assert.equal(c.calls.length, 3);
+  assert.deepEqual(c.calls[2].tool_choice, { type: 'none' });
+  assert.equal(c.calls[2].messages.at(-1).role, 'user'); // the empty assistant turn was dropped
+  assert.ok(r.output.some((o) => o.type === 'function_call'), 'tool calls are kept for Dyepack');
+});
+
+test('claudeAnswer gets a text reply after six rounds of tool calls', async () => {
+  const c = fakeClient([1, 2, 3, 4, 5, 6].map((i) => toolTurn('t' + i)).concat([textTurn('Done.')]));
+  const r = await claudeAnswer('hi', { client: c, log: () => {} });
+  assert.equal(lastText(r), 'Done.');
+  assert.equal(c.calls.length, 7);
+});
+
+test('a refusal with no text shows a plain fallback, not a blank', async () => {
+  const c = fakeClient([{ id: 'm', model: 'm', stop_reason: 'refusal', content: [] }]);
+  const r = await claudeAnswer('hi', { client: c, log: () => {} });
+  assert.equal(r.refused, true);
+  assert.match(lastText(r), /could not answer/);
 });

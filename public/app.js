@@ -363,6 +363,7 @@ async function loadJudge() {
     if (!res.ok) return;
     const j = await res.json();
     $('judgeform').hidden = !j.available || j.unlocked;
+    $('judgeok').hidden = !(j.available && j.unlocked);
   } catch { /* no passcode on this copy */ }
 }
 $('judgeform').addEventListener('submit', async (e) => {
@@ -372,7 +373,7 @@ $('judgeform').addEventListener('submit', async (e) => {
     const res = await fetch('/api/unlock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ passcode: $('judgecode').value }) });
     const j = await res.json().catch(() => ({}));
     if (!res.ok) { $('judgemsg').textContent = j.error || 'That did not work.'; return; }
-    $('judgecode').value = ''; $('judgeform').hidden = true;
+    $('judgecode').value = ''; $('judgeform').hidden = true; $('judgeok').hidden = false;
     await load();
   } finally { $('judgego').disabled = false; }
 });
