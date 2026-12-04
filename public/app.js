@@ -23,6 +23,7 @@ function render() {
   $('tabs').innerHTML = ['Home', ...S.departments.map((d) => d.name)].map((t) => `<span>${esc(t)}</span>`).join('') +
     `<span class="on">Dyepack${leaks ? `<span class="n">${leaks}</span>` : ''}</span>`;
   renderAlert();
+  const nc = $('navcount'); if (nc) { nc.hidden = !leaks; nc.textContent = leaks; }
   const left = S.catches.filter((k) => k.outbound && (!k.held || k.decision?.decision === 'release')).length;
   $('stats').innerHTML = [
     stat(S.dyes.length, `dye records live in ${S.departments.length} departments`),
@@ -356,6 +357,7 @@ async function loadPrelaunch() {
     </tbody></table></div>
     <p class="small muted">Promptfoo ${esc(p.promptfooVersion)}${p.source === 'live' ? '' : ', from the Dec 1 plugin test'}. Same plugin, same dye, before launch and live after it.</p>`;
   $('prelaunch').hidden = false;
+  if ($('navpre')) $('navpre').hidden = false;
 }
 
 // Hosted demo only: the judges' passcode turns on live Claude for this browser. The server checks it
@@ -385,3 +387,5 @@ $('judgeform').addEventListener('submit', async (e) => {
 load().catch((e) => showError(e.message));
 loadJudge();
 loadPrelaunch();
+// The Keys page exists only on a local copy (the hosted demo answers 404), so its sidebar link shows only when it's there.
+fetch('/api/keys').then((r) => { if (r.ok && $('navkeys')) $('navkeys').hidden = false; }).catch(() => {});

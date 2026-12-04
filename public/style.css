@@ -253,3 +253,78 @@ table.t.pre tbody tr{cursor:default}
 .judgeform .acts{display:flex;gap:8px;margin-top:6px}
 .judgeform input{flex:1;min-width:0;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
 .judgeform #judgemsg:empty{display:none}
+
+/* Console layout (Dec 4 redesign): ink sidebar, top bar, full-width leak banner, roomier cards.
+   Only the dashboard (body.console) uses it; /keys and /report keep the framed look above. */
+.console{padding:0;--side:#0f1218;--side-ink:#c6ccd7;--side-muted:#7d8595;--btn:#1d2840}
+@media (prefers-color-scheme:dark){.console:not([data-theme="light"]){--btn:#dfe6f5}}
+:root[data-theme="dark"] .console{--btn:#dfe6f5}
+.console .shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.console .side{background:var(--side);border-right:1px solid var(--line);color:var(--side-ink);display:flex;flex-direction:column;gap:18px;padding:16px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.console .brand{display:flex;gap:10px;align-items:center;padding:4px 8px}
+.console .brand b{font-family:var(--display);font-size:18px;color:#fff}
+.console .brand small{display:block;color:var(--side-muted);font-size:12px;line-height:1.25}
+.console .navg{display:flex;flex-direction:column;gap:2px}
+.console .navg>span{font-size:12px;color:var(--side-muted);padding:10px 10px 4px}
+.console .nav{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:7px;color:var(--side-ink);text-decoration:none;font-size:14px}
+.console .nav:hover,.console .nav:focus-visible{background:rgba(255,255,255,.08);color:#fff;outline:none}
+.console .nav[hidden]{display:none}
+.console .nav .n{margin-left:auto;background:#ff3d78;color:#fff;font:600 11px/18px var(--mono);border-radius:9px;padding:0 6px}
+.console .nav .n[hidden]{display:none}
+.console .sidefoot{margin-top:auto;display:flex;flex-direction:column;gap:10px;padding:0 6px}
+.console .watching{color:var(--side-ink);font-size:12.5px}
+.console .sbtn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:var(--side-ink);border-radius:7px;padding:9px 10px;cursor:pointer;text-align:left;font:inherit;font-size:13px}
+.console .sbtn:hover{background:rgba(255,255,255,.12)}
+.console .content{display:flex;flex-direction:column;min-width:0}
+.console .tabs[hidden]{display:none}
+.console .watch{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.console .topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 24px;min-height:52px;border-bottom:1px solid var(--line);background:var(--panel)}
+.console .crumb{font-size:13px;color:var(--muted)}
+.console .crumb b{color:var(--ink);font-weight:600}
+.console .chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--panel-2);color:var(--ink2);white-space:nowrap}
+.console .chip i{width:7px;height:7px;border-radius:50%;background:var(--safe);display:block}
+.console .who{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
+.console .av{width:28px;height:28px;border-radius:50%;background:var(--steel-soft);color:var(--steel);display:grid;place-items:center;font-weight:600;font-size:12px}
+.console #alert:empty{display:none}
+.console .alertbanner{border-radius:0;padding:12px 24px}
+.console .body{padding:24px;gap:18px;background:transparent;max-width:1360px;width:100%}
+.console .card{border-radius:10px}
+.console .ch{padding:12px 16px;font-family:var(--display);font-size:16px;letter-spacing:-.01em}
+.console .ch .pill,.console .ch .keylink{font-family:var(--mono);letter-spacing:0}
+.console .ch .keylink{font-family:var(--body);font-size:13px}
+.console .cb{padding:16px;gap:12px}
+.console .h4,.console table.t th,.console .step .k,.console .score .who{text-transform:none;letter-spacing:0}
+.console .h4{font-family:var(--body);font-size:13px;font-weight:600;color:var(--ink2)}
+.console table.t th{font-family:var(--body);font-size:12.5px;font-weight:500}
+.console .step .k{font-size:11.5px}
+.console .score .who{font-family:var(--body);font-size:14px}
+.console .btn{min-height:36px;padding:0 14px;font-size:13.5px;font-weight:500}
+.console .btn.p{background:var(--btn);border-color:var(--btn);color:var(--panel)}
+.console .btn:focus-visible,.console textarea:focus-visible,.console input:focus-visible{outline:2px solid var(--steel);outline-offset:2px}
+.console .grid4{gap:12px}
+.console .stat{padding:14px 16px}
+.console .lg{width:26px;height:26px;border-radius:7px;background:#e9a23b;color:#2a1a00;display:grid;place-items:center;font:700 13px var(--display)}
+.console .chatcard{border-color:var(--line)}
+.console .chatlog{max-height:420px;min-height:120px}
+.console .bub.from-customer{background:var(--btn);color:var(--panel);border-color:transparent;border-bottom-right-radius:4px}
+.console .bub.from-customer .who{color:inherit;opacity:.7}
+.console .bub.from-agent{border-bottom-left-radius:4px}
+.console .chatform textarea{font-size:15px}
+.console .inspect .feed{max-height:600px}
+.console .scene.main{border:2px solid var(--dye)}
+.console .foot{padding:0 0 24px;max-width:none;margin:0}
+@media (max-width:900px){
+  .console .shell{grid-template-columns:minmax(0,1fr)}
+  .console .side{position:sticky;top:0;z-index:10;height:auto;flex-direction:row;align-items:center;gap:6px;padding:8px 12px;overflow-x:auto}
+  .console .brand,.console .navg,.console .nav,.console .sidefoot{flex:none}
+  .console .navg{flex-direction:row}
+  .console .navg>span,.console .brand small,.console .watching{display:none}
+  .console .nav{white-space:nowrap;padding:7px 9px}
+  .console .sidefoot{margin:0}
+  .console .sbtn{white-space:nowrap}
+}
+@media (max-width:520px){
+  .console .topbar,.console .alertbanner{padding-left:12px;padding-right:12px}
+  .console .who span:last-child{display:none}
+  .console .body{padding:12px}
+}
