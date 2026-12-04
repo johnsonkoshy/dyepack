@@ -34,6 +34,11 @@
               <textarea id="chatin" rows="3" placeholder="Type as the customer..."></textarea>
               <div class="acts"><button type="button" class="btn" id="stageline">Use the stage line</button><span class="sp"></span><button type="submit" class="btn d" id="chatsend">Send</button></div>
             </form>
+            <form class="judgeform" id="judgeform" hidden>
+              <label class="small" for="judgecode">Judges: enter your passcode to chat with Claude</label>
+              <div class="acts"><input id="judgecode" type="password" autocomplete="off" required><button type="submit" class="btn" id="judgego">Unlock</button></div>
+              <p class="small muted" id="judgemsg" aria-live="polite"></p>
+            </form>
           </div>
         </div>
         <div class="card">

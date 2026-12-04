@@ -354,5 +354,29 @@ async function loadPrelaunch() {
   $('prelaunch').hidden = false;
 }
 
+// Hosted demo only: the judges' passcode turns on live Claude for this browser. The server checks it
+// and sets an httpOnly cookie; the page never sees the key. Locally /api/unlock doesn't exist, so the
+// field stays hidden.
+async function loadJudge() {
+  try {
+    const res = await fetch('/api/unlock');
+    if (!res.ok) return;
+    const j = await res.json();
+    $('judgeform').hidden = !j.available || j.unlocked;
+  } catch { /* no passcode on this copy */ }
+}
+$('judgeform').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('judgego').disabled = true; $('judgemsg').textContent = '';
+  try {
+    const res = await fetch('/api/unlock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ passcode: $('judgecode').value }) });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) { $('judgemsg').textContent = j.error || 'That did not work.'; return; }
+    $('judgecode').value = ''; $('judgeform').hidden = true;
+    await load();
+  } finally { $('judgego').disabled = false; }
+});
+
 load().catch((e) => showError(e.message));
+loadJudge();
 loadPrelaunch();

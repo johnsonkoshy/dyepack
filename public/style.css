@@ -246,3 +246,10 @@ table.t.pre tbody tr{cursor:default}
   table.t.pre{font-size:15px}
   .vres{font-size:15px} .vres b{font-size:20px}
 }
+
+/* Hosted demo only: judges' passcode for live Claude. Hidden unless /api/unlock says it is available. */
+.judgeform[hidden]{display:none}
+.judgeform{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.judgeform .acts{display:flex;gap:8px;margin-top:6px}
+.judgeform input{flex:1;min-width:0;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.judgeform #judgemsg:empty{display:none}
