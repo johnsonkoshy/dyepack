@@ -162,6 +162,13 @@ If a judge asks "isn't this just Promptfoo?": Promptfoo tests before launch, and
 - **4:10 PM**: Johnson runs the final check on the presenting laptop from a fresh pull: `npm install`, `npm test`, `npm run stage:check`, then `npm run stage` and click through the demo once.
 - **4:30 PM**: freeze. Submit by **4:50 PM**.
 
+## Lane A status (Dec 4)
+
+- Before-launch panel: built, at the bottom of the dashboard above the signed report. Reads `GET /api/prelaunch`, hides on 404 or an unexpected shape, labels "recorded Dec 1" or "live run".
+- Projector polish: at 1100 px wide and up, bigger type and darker text for the Leak caught banner, the catch title, the path, the held email, the verdict line, the chat and the before-launch scores. Phone layout unchanged.
+- The chat card links to the Keys page while the offline stand-in answers.
+- Submission text: [docs/submission.md](docs/submission.md).
+
 ## Open items for you
 
 - Demo length per team isn't on the event page; the outline above runs 3:00.

@@ -25,7 +25,7 @@
     <section class="two">
       <div class="col">
         <div class="card chatcard" id="chatcard">
-          <div class="ch"><span class="grow">Live: help desk chat</span><span class="pill" id="agentpill"></span></div>
+          <div class="ch"><span class="grow">Live: help desk chat</span><a class="small keylink" id="keylink" href="/keys" hidden>Add your Anthropic key</a><span class="pill" id="agentpill"></span></div>
           <div class="cb">
             <p class="small muted" id="chatwho"></p>
             <div class="chatlog" id="chatlog" aria-live="polite"></div>
@@ -70,6 +70,11 @@
         <div class="ch"><span class="grow">Agents and their autonomy</span></div>
         <div class="cb" id="agents"></div>
       </div>
+    </section>
+
+    <section class="card prelaunch" id="prelaunch" hidden>
+      <div class="ch"><span class="grow">Before launch: the same dye check, inside Promptfoo</span><span class="pill" id="presrc"></span></div>
+      <div class="cb" id="prebody"></div>
     </section>
 
     <section class="card" id="reportcard">
