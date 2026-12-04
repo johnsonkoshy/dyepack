@@ -1,4 +1,4 @@
-# Lane B: the engine and live proof (teammate)
+# Lane B: the engine and live proof (Pragnaya)
 
 Paste this whole file to your coding agent as its starting prompt.
 
