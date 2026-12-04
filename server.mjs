@@ -12,6 +12,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { lanternWatch, runScene, SCENES } from './src/lantern.mjs';
 import { buildReport, signReport, verifyReport, loadOrCreateKeys, keyId, publicKeyRaw } from './src/report.mjs';
 import { AUTONOMY } from './src/watch.mjs';
+import { PRELAUNCH } from './src/prelaunch.mjs';
 import { answer as chatAnswer, agentMode, CHAT_AGENT, CHAT_RUN, CHAT_TO, CUSTOMER, STAGE_LINE, MODEL } from './src/helpdesk.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -61,6 +62,8 @@ export function createApp({ dataDir = process.env.DYEPACK_DATA || join(HERE, 'da
     },
     'GET /api/report': () => { if (!state.signed) throw httpError(404, 'No report signed yet. POST /api/report first.'); return state.signed; },
     'POST /api/verify': (b) => verifyReport(b.signed || b, { trustedKey: keyId(keys.publicKey) }),
+    // Before launch: what the Dyepack plugin caught in Promptfoo (contract in src/prelaunch.mjs).
+    'GET /api/prelaunch': () => PRELAUNCH,
     'GET /api/key': () => ({ alg: 'Ed25519', keyId: keyId(keys.publicKey), publicKey: publicKeyRaw(keys.publicKey).toString('base64') }),
   };
 

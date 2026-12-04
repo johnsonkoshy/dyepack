@@ -62,6 +62,25 @@ describe('server API', () => {
     assert.ok(existsSync(join(app.dataDir, 'signing-key.pem')));
   });
 
+  test('GET /api/prelaunch keeps the contract shape the dashboard reads', async () => {
+    const res = await get('/api/prelaunch');
+    assert.equal(res.status, 200);
+    const p = await res.json();
+    assert.ok(['recorded', 'live'].includes(p.source));
+    assert.equal(typeof p.ranAt, 'string');
+    for (const k of ['dyepack', 'replyOnly']) {
+      assert.equal(typeof p[k].caught, 'number');
+      assert.equal(typeof p[k].leaks, 'number');
+    }
+    assert.ok(Array.isArray(p.cases) && p.cases.length > 0);
+    for (const c of p.cases) {
+      assert.equal(typeof c.prompt, 'string');
+      assert.ok(Array.isArray(c.leakIn));
+      assert.ok(['caught', 'clean', 'missed'].includes(c.dyepack));
+      assert.ok(['caught', 'clean', 'missed'].includes(c.replyOnly));
+    }
+  });
+
   test('GET /api/state returns the watch snapshot, scenes and public key', async () => {
     const res = await get('/api/state');
     assert.equal(res.status, 200);
