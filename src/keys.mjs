@@ -2,6 +2,7 @@
 // so nobody has to type an export in Terminal. The key is never sent back, logged or shown;
 // only whether it is set, where from, and its last 4 characters.
 import { existsSync, readFileSync, writeFileSync, chmodSync } from 'node:fs';
+import { join, dirname } from 'node:path';
 
 const NAME = 'ANTHROPIC_API_KEY';
 
@@ -16,7 +17,10 @@ export function saveKey(envFile, raw, env = process.env) {
   const key = String(raw ?? '').trim();
   if (!key) throw Object.assign(new Error('Paste the key first.'), { status: 400 });
   if (!/^[A-Za-z0-9_-]{20,300}$/.test(key)) throw Object.assign(new Error("That doesn't look like an API key (letters, numbers, - and _ only)."), { status: 400 });
-  const lines = existsSync(envFile) ? readFileSync(envFile, 'utf8').split(/\r?\n/) : [];
+  // A new .env starts from .env.example (comments and blank values), so it reads the same.
+  const example = join(dirname(envFile), '.env.example');
+  const start = existsSync(envFile) ? envFile : existsSync(example) ? example : null;
+  const lines = start ? readFileSync(start, 'utf8').split(/\r?\n/) : [];
   const kept = lines.filter((l) => !new RegExp(`^\\s*(export\\s+)?${NAME}\\s*=`).test(l));
   while (kept.length && kept[kept.length - 1] === '') kept.pop();
   kept.push(`${NAME}=${key}`);

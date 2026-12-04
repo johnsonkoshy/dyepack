@@ -22,6 +22,14 @@ describe('Keys page', () => {
     if (process.platform !== 'win32') assert.equal(statSync(file).mode & 0o777, 0o600);
   });
 
+  test('a new .env starts from .env.example, with the key filled in', (t) => {
+    const dir = tempDir(t);
+    writeFileSync(join(dir, '.env.example'), '# Paste your key\nANTHROPIC_API_KEY=\n');
+    saveKey(join(dir, '.env'), KEY, {});
+    assert.equal(readFileSync(join(dir, '.env'), 'utf8'), `# Paste your key\nANTHROPIC_API_KEY=${KEY}\n`);
+    assert.equal(readFileSync(join(dir, '.env.example'), 'utf8'), '# Paste your key\nANTHROPIC_API_KEY=\n');
+  });
+
   test('saveKey refuses blanks and anything that could break the .env file', (t) => {
     const file = join(tempDir(t), '.env');
     assert.throws(() => saveKey(file, '   ', {}), /Paste the key/);
