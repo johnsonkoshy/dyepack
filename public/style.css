@@ -328,3 +328,48 @@ table.t.pre tbody tr{cursor:default}
   .console .who span:last-child{display:none}
   .console .body{padding:12px}
 }
+
+/* Polish (Dec 4, 3 PM): page heading, equal-height rows, real empty states, compact agent grid, deeper cards. */
+.console{--card-shadow:0 1px 2px rgba(16,19,26,.05),0 8px 24px -18px rgba(16,19,26,.35)}
+@media (prefers-color-scheme:dark){.console:not([data-theme="light"]){--panel:#161a23;--panel-2:#1c212c;--line:#2a303c;--card-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px -20px rgba(0,0,0,.9)}}
+:root[data-theme="dark"] .console{--panel:#161a23;--panel-2:#1c212c;--line:#2a303c;--card-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px -20px rgba(0,0,0,.9)}
+.console .card,.console .stat{box-shadow:var(--card-shadow)}
+.console .hero{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.console .hero>div{flex:1 1 420px}
+.console .hero h1{font-family:var(--display);font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.02em;margin:0 0 6px}
+.console .hero p{color:var(--ink2);max-width:72ch;font-size:14.5px}
+.console .stat{position:relative;overflow:hidden;padding:16px 18px 14px}
+.console .stat::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--steel);opacity:.5}
+.console .stat.good::before{background:var(--safe);opacity:1}
+.console .stat.hot::before{background:var(--dye);opacity:1}
+.console .stat span{font-size:13px;color:var(--ink2)}
+/* Rows: the two cards in a row end together */
+.console #live,.console #incidents{align-items:stretch}
+.console #live>.card,.console #incidents>.card,.console #incidents>.col{display:flex;flex-direction:column}
+.console #live>.card>.cb,.console #incidents>.card>.cb{flex:1}
+.console #incidents>.col>.card:last-child{flex:1}
+/* Empty states: the inspection feed and the catch detail before anything happens */
+.console #feed>p.muted:only-child,.console #detail .cb>p.muted:only-child{margin:auto;max-width:34ch;text-align:center;font-size:14px;color:var(--ink2);display:flex;flex-direction:column;align-items:center;gap:12px;padding:28px 0}
+.console #feed>p.muted:only-child::before,.console #detail .cb>p.muted:only-child::before{content:"";width:64px;height:64px;border-radius:50%;background:var(--safe-soft) center/30px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316795a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z'/%3E%3Cpath d='M8.5 12l2.5 2.5 4.5-5'/%3E%3C/svg%3E")}
+.console #feed>p.muted:only-child::before{background-color:var(--steel-soft);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232b3a55' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E")}
+.console #feed>p.muted:only-child::after{content:"replies · tool calls · tool results · links";font-family:var(--mono);font-size:12px;color:var(--muted)}
+.console #detail .cb>p.muted:only-child::after{content:"Send the stage line in the chat, or press Run on a scene.";font-size:13px;color:var(--muted)}
+/* Agents: a compact grid of small cards, not a long list */
+.console #agents{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.console #agents .agent{grid-template-columns:minmax(0,1fr) auto;border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:var(--panel-2);align-items:start}
+.console #agents .agent:last-child{border-bottom:1px solid var(--line)}
+.console #agents .agent>span:empty{display:none}
+.console #agents .agent .btn{grid-column:1/-1;justify-self:start;min-height:32px}
+.console #agents .agent .small{font-size:12px}
+/* Scenes read as action cards */
+.console .scene{padding:12px 14px;background:var(--panel-2)}
+.console .scene.main{background:var(--dye-soft)}
+.console .scene b{font-size:14px}
+/* Departments: dye cards with a coloured edge when hot */
+.console .w{background:var(--panel-2);padding:12px}
+.console .w.hot{background:var(--dye-soft)}
+@media (max-width:900px){.console .hero .btn{display:none}}
+.console a.btn{text-decoration:none}
+.console .chatlog .empty{margin:auto;text-align:center;max-width:32ch;font-size:14px;color:var(--muted);padding:24px 0}
+.console .chatlog{flex:1}
+.console #chatcard>.cb{display:flex;flex-direction:column}

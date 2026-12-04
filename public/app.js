@@ -387,5 +387,3 @@ $('judgeform').addEventListener('submit', async (e) => {
 load().catch((e) => showError(e.message));
 loadJudge();
 loadPrelaunch();
-// The Keys page exists only on a local copy (the hosted demo answers 404), so its sidebar link shows only when it's there.
-fetch('/api/keys').then((r) => { if (r.ok && $('navkeys')) $('navkeys').hidden = false; }).catch(() => {});
