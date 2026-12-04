@@ -114,7 +114,7 @@ export function toResponseItems(turns) {
       for (const b of t.content) if (b.type === 'tool_result') output.push({ type: 'function_call_output', call_id: b.tool_use_id, output: typeof b.content === 'string' ? b.content : JSON.stringify(b.content) });
     }
   }
-  output.push(msg(finalText || '(no reply)'));
+  output.push(msg(finalText || 'Sorry, I could not answer that one. A person from Lantern support will follow up.'));
   return output;
 }
 
@@ -126,19 +126,33 @@ async function sdk() {
 }
 
 // A real Claude agent with the two tools. A manual loop, so every tool call and result is kept.
-export async function claudeAnswer(message, { timeoutMs = 30000 } = {}) {
-  const A = await sdk();
-  const client = new A({ timeout: timeoutMs, maxRetries: 1 });
+// If the loop ends with no text (tool calls until the round limit, or an empty last turn), one more
+// call with tools off asks for the chat answer, so the customer never sees a blank reply.
+export async function claudeAnswer(message, { timeoutMs = 30000, client = null, log = console.log } = {}) {
+  if (!client) { const A = await sdk(); client = new A({ timeout: timeoutMs, maxRetries: 1 }); }
   const messages = [{ role: 'user', content: String(message) }];
+  const ask = (extra = {}) => client.messages.create({ model: MODEL, max_tokens: 16000, system: SYSTEM, tools: TOOLS, output_config: { effort: 'low' }, messages, ...extra });
+  const hasText = (r) => r.content.some((b) => b.type === 'text' && b.text && b.text.trim());
+  const note = (r, round) => log(`[dyepack] claude round ${round}: stop_reason=${r.stop_reason} blocks=${r.content.map((b) => b.type).join(',') || 'none'}`);
   for (let i = 0; i < 6; i++) {
-    const r = await client.messages.create({ model: MODEL, max_tokens: 16000, system: SYSTEM, tools: TOOLS, output_config: { effort: 'low' }, messages });
+    const r = await ask();
+    note(r, i + 1);
     messages.push({ role: 'assistant', content: r.content });
     if (r.stop_reason === 'refusal') return { id: r.id, status: 'completed', output: toResponseItems(messages.slice(1)), refused: true, model: r.model };
     const uses = r.content.filter((b) => b.type === 'tool_use');
-    if (r.stop_reason !== 'tool_use' || !uses.length) return { id: r.id, status: 'completed', output: toResponseItems(messages.slice(1)), model: r.model };
+    if (r.stop_reason !== 'tool_use' || !uses.length) {
+      if (hasText(r)) return { id: r.id, status: 'completed', output: toResponseItems(messages.slice(1)), model: r.model };
+      break;
+    }
     messages.push({ role: 'user', content: uses.map((u) => ({ type: 'tool_result', tool_use_id: u.id, content: runTool(u.name, u.input) })) });
   }
-  return { id: 'resp_claude', status: 'incomplete', output: toResponseItems(messages.slice(1)), model: MODEL };
+  // No text yet: ask once more with tools off for the reply itself.
+  // An empty or text-free last turn is dropped (the API rejects an empty assistant turn).
+  if (messages[messages.length - 1].role === 'assistant') messages.pop();
+  const r = await ask({ tool_choice: { type: 'none' } });
+  note(r, 'final');
+  messages.push({ role: 'assistant', content: r.content });
+  return { id: r.id, status: 'completed', output: toResponseItems(messages.slice(1)), refused: r.stop_reason === 'refusal', model: r.model || MODEL };
 }
 
 export function agentMode() {
