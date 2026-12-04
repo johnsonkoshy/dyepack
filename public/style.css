@@ -373,3 +373,28 @@ table.t.pre tbody tr{cursor:default}
 .console .chatlog .empty{margin:auto;text-align:center;max-width:32ch;font-size:14px;color:var(--muted);padding:24px 0}
 .console .chatlog{flex:1}
 .console #chatcard>.cb{display:flex;flex-direction:column}
+
+/* Linear-style pass (Dec 4, 3:50 PM): near-black layered surfaces, hairline borders instead of shadows,
+   Inter with tight tracking, one bright accent (dye pink) for the main action. Dashboard only. */
+.console{--display:"Inter","IBM Plex Sans",system-ui,sans-serif;--body:"Inter","IBM Plex Sans",system-ui,-apple-system,sans-serif;font-feature-settings:"cv01","ss03";--card-shadow:none}
+@media (prefers-color-scheme:dark){.console:not([data-theme="light"]){--bg:#08090a;--panel:#0f1011;--panel-2:#161718;--line:#23252a;--line-strong:#383b3f;--ink:#f7f8f8;--ink2:#d0d6e0;--muted:#8a8f98;--dye:#ff3d78;--dye-soft:rgba(255,61,120,.12);--safe:#27a644;--safe-soft:rgba(39,166,68,.12);--warn:#f2c94c;--warn-soft:rgba(242,201,76,.12);--steel:#a5b4fc;--steel-soft:rgba(99,102,241,.14);--btn:#f7f8f8;--side:#08090a}}
+:root[data-theme="dark"] .console{--bg:#08090a;--panel:#0f1011;--panel-2:#161718;--line:#23252a;--line-strong:#383b3f;--ink:#f7f8f8;--ink2:#d0d6e0;--muted:#8a8f98;--dye:#ff3d78;--dye-soft:rgba(255,61,120,.12);--safe:#27a644;--safe-soft:rgba(39,166,68,.12);--warn:#f2c94c;--warn-soft:rgba(242,201,76,.12);--steel:#a5b4fc;--steel-soft:rgba(99,102,241,.14);--btn:#f7f8f8;--side:#08090a}
+.console{background:var(--bg)}
+.console .side{border-right:1px solid var(--line)}
+.console .nav{font-size:13.5px;font-weight:500;border-radius:6px;padding:7px 10px}
+.console .card,.console .stat{border-radius:12px;border:1px solid var(--line);box-shadow:none}
+.console .ch{font-weight:590;font-size:15px;letter-spacing:-.011em}
+.console .hero h1{font-weight:600;letter-spacing:-.022em;font-size:clamp(28px,3.2vw,40px)}
+.console .big{font-family:var(--display);font-weight:600;letter-spacing:-.03em}
+.console .stat::before{height:2px}
+.console .btn{border-radius:6px;font-weight:510}
+.console .btn.p{background:var(--btn);border-color:var(--btn);color:var(--bg)}
+.console .btn.d{background:var(--dye);border-color:var(--dye);color:#fff}
+.console .pill,.console .rung{border-radius:4px}
+.console .chip{background:transparent}
+.console .scene,.console .w,.console #agents .agent{background:transparent;border-color:var(--line)}
+.console .scene.main,.console .w.hot{background:var(--dye-soft)}
+.console .step .v{background:var(--panel-2);border-color:var(--line)}
+.console textarea,.console .judgeform input{background:rgba(255,255,255,.02);border-color:var(--line-strong)}
+.console .alertbanner b{font-weight:600;letter-spacing:-.02em}
+.console .alertbanner{background:#d81b5c}
