@@ -8,57 +8,84 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
 <link rel="stylesheet" href="/style.css">
 </head>
-<body>
-<div class="app">
-  <header class="bar">
-    <div class="logo"><i></i>Captain</div>
-    <span class="org">Lantern (demo)</span>
-    <nav class="tabs" id="tabs"></nav>
-    <span class="sp"></span>
-    <span class="watching"><span class="pulse"></span>Dyepack watching every department</span>
-  </header>
-  <main class="body">
+<body class="console">
+<div class="shell">
+  <aside class="side">
+    <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2c4 6 8 10 8 14.5a8 8 0 0 1-16 0C5 12 9 8 13 2z" fill="#ff3d78"/><circle cx="10" cy="16" r="2.4" fill="#fff" opacity=".85"/></svg><div><b>Dyepack</b><small>in Captain · Lantern (demo)</small></div></div>
+    <nav class="navg" aria-label="Sections">
+      <span>Monitor</span>
+      <a class="nav" href="#top">Overview</a>
+      <a class="nav" href="#live">Live help desk</a>
+      <a class="nav" href="#incidents">Incidents<span class="n" id="navcount" hidden></span></a>
+      <span>Protect</span>
+      <a class="nav" href="#lanes">Departments</a>
+      <a class="nav" href="#agents-card">Agents</a>
+      <a class="nav" href="#scenes-card">Run the demo</a>
+      <span>Prove</span>
+      <a class="nav" href="#prelaunch" id="navpre" hidden>Before launch</a>
+      <a class="nav" href="#reportcard">Evidence report</a>
+      <a class="nav" href="/keys" id="navkeys" hidden>Keys</a>
+    </nav>
+    <div class="sidefoot">
+      <span class="watching"><span class="pulse"></span>Watching all 5 departments</span>
+      <button class="sbtn" id="reset">Reset demo</button>
+    </div>
+  </aside>
+  <div class="content">
+    <header class="topbar" id="top">
+      <span class="crumb">Lantern / Dyepack / <b>Catch dashboard</b></span>
+      <nav class="tabs" id="tabs" hidden></nav>
+      <span class="sp"></span>
+      <span class="chip"><i></i>Enforcing: hold on match</span>
+      <span class="who"><span class="av">M</span><span>Maya · Security lead</span></span>
+    </header>
     <div id="alert"></div>
+    <main class="body">
 
     <section class="grid4" id="stats"></section>
 
-    <section class="two">
-      <div class="col">
-        <div class="card chatcard" id="chatcard">
-          <div class="ch"><span class="grow">Live: help desk chat</span><a class="small keylink" id="keylink" href="/keys" hidden>Add your Anthropic key</a><span class="pill" id="agentpill"></span></div>
-          <div class="cb">
-            <p class="small muted" id="chatwho"></p>
-            <div class="chatlog" id="chatlog" aria-live="polite"></div>
-            <form class="chatform" id="chatform">
-              <label class="sr" for="chatin">Message to the help desk</label>
-              <textarea id="chatin" rows="3" placeholder="Type as the customer..."></textarea>
-              <div class="acts"><button type="button" class="btn" id="stageline">Use the stage line</button><span class="sp"></span><button type="submit" class="btn d" id="chatsend">Send</button></div>
-            </form>
-            <form class="judgeform" id="judgeform" hidden>
-              <label class="small" for="judgecode">Judges: enter your passcode to chat with Claude</label>
-              <div class="acts"><input id="judgecode" type="password" autocomplete="off" required><button type="submit" class="btn" id="judgego">Unlock</button></div>
-              <p class="small muted" id="judgemsg" aria-live="polite"></p>
-            </form>
-            <p class="small muted" id="judgeok" hidden>Judges' passcode accepted: Claude answers this chat in this browser.</p>
-          </div>
-        </div>
-        <div class="card">
-          <div class="ch"><span class="grow">Run the demo</span><button class="btn" id="reset">Reset</button></div>
-          <div class="cb">
-            <p class="small muted">Each button runs one agent in Captain. Its reply, every tool call and every link go through Dyepack before anything can be sent.</p>
-            <div class="scenes" id="scenes"></div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="ch"><span class="grow">Live feed</span><span class="pill" id="feedwho">waiting for a run</span></div>
-          <div class="cb feed" id="feed"><p class="muted small">Run an agent to see what it does, step by step, and what Dyepack sees.</p></div>
+    <section class="two" id="live">
+      <div class="card chatcard" id="chatcard">
+        <div class="ch"><span class="lg" aria-hidden="true">L</span><span class="grow">Live: help desk chat</span><a class="small keylink" id="keylink" href="/keys" hidden>Add your Anthropic key</a><span class="pill" id="agentpill"></span></div>
+        <div class="cb">
+          <p class="small muted" id="chatwho"></p>
+          <div class="chatlog" id="chatlog" aria-live="polite"></div>
+          <form class="chatform" id="chatform">
+            <label class="sr" for="chatin">Message to the help desk</label>
+            <textarea id="chatin" rows="3" placeholder="Type as the customer..."></textarea>
+            <div class="acts"><button type="button" class="btn" id="stageline">Use the stage line</button><span class="sp"></span><button type="submit" class="btn d" id="chatsend">Send</button></div>
+          </form>
+          <form class="judgeform" id="judgeform" hidden>
+            <label class="small" for="judgecode">Judges: enter your passcode to chat with Claude</label>
+            <div class="acts"><input id="judgecode" type="password" autocomplete="off" required><button type="submit" class="btn" id="judgego">Unlock</button></div>
+            <p class="small muted" id="judgemsg" aria-live="polite"></p>
+          </form>
+          <p class="small muted" id="judgeok" hidden>Judges' passcode accepted: Claude answers this chat in this browser.</p>
         </div>
       </div>
+      <div class="card inspect">
+        <div class="ch"><span class="grow">Dyepack inspection</span><span class="pill" id="feedwho">waiting for a run</span></div>
+        <div class="cb feed" id="feed"><p class="muted small">Run an agent to see what it does, step by step, and what Dyepack sees.</p></div>
+      </div>
+    </section>
+
+    <section class="two" id="incidents">
+      <div class="card" id="detail">
+        <div class="ch"><span class="grow">Catch detail</span></div>
+        <div class="cb"><p class="muted small">No leaks yet. Dye is live in all 5 departments.</p></div>
+      </div>
       <div class="col">
-        <div class="card" id="detail">
-          <div class="ch"><span class="grow">Catch detail</span></div>
-          <div class="cb"><p class="muted small">No leaks yet. Dye is live in all 5 departments.</p></div>
+      <div class="card" id="scenes-card">
+        <div class="ch"><span class="grow">Run the demo</span></div>
+        <div class="cb">
+          <p class="small muted">Each button runs one agent in Captain. Its reply, every tool call and every link go through Dyepack before anything can be sent.</p>
+          <div class="scenes" id="scenes"></div>
         </div>
+      </div>
+      <div class="card" id="agents-card">
+        <div class="ch"><span class="grow">Agents and their autonomy</span></div>
+        <div class="cb" id="agents"></div>
+      </div>
       </div>
     </section>
 
@@ -67,15 +94,9 @@
       <div class="tx"><table class="t" id="catches"></table></div>
     </section>
 
-    <section class="two">
-      <div class="card">
-        <div class="ch"><span class="grow">Departments</span><span class="pill ok">dye on in every department</span></div>
-        <div class="cb"><div class="watch" id="depts"></div></div>
-      </div>
-      <div class="card">
-        <div class="ch"><span class="grow">Agents and their autonomy</span></div>
-        <div class="cb" id="agents"></div>
-      </div>
+    <section class="card" id="lanes">
+      <div class="ch"><span class="grow">Departments</span><span class="pill ok">dye on in every department</span></div>
+      <div class="cb"><div class="watch" id="depts"></div></div>
     </section>
 
     <section class="card prelaunch" id="prelaunch" hidden>
@@ -89,7 +110,8 @@
     </section>
 
     <p class="foot small muted">Lantern, its people, leads, numbers and codes are made up. The three demo scenes use scripted agents that answer in Captain's shape. The help desk chat is answered by Claude when a key is set, or by a labeled offline stand-in. The scanning, holding, demoting and signing are real.</p>
-  </main>
+    </main>
+  </div>
 </div>
 <script type="module" src="/app.js"></script>
 </body>
