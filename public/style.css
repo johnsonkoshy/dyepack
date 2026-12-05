@@ -480,3 +480,9 @@ table.t.pre tbody tr{cursor:default}
 @media (min-width:1100px){.console .alertbanner b{font-size:22px}}
 @media (max-width:900px){.console .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.console .stat:nth-child(2){border-right:0}.console .stat:nth-child(-n+2){border-bottom:1px solid var(--line)}.console #agents{grid-template-columns:minmax(0,1fr)}.console .w{border-right:0;border-bottom:1px solid var(--line)}}
 .console .ch .pill{font-family:var(--body);letter-spacing:0}
+/* Run the demo sits under the chat, both feeding the inspection panel, which stays in view while you scroll. */
+.console #live{align-items:start}
+.console #live>.inspect{position:sticky;top:16px;max-height:calc(100vh - 32px)}
+.console #live>.inspect>.cb{overflow:auto;min-height:420px}
+.console #live>.inspect .feed{max-height:none}
+@media (max-width:900px){.console #live>.inspect{position:static;max-height:none}}

@@ -48,6 +48,7 @@
     <section class="grid4" id="stats"></section>
 
     <section class="two" id="live">
+      <div class="col">
       <div class="card chatcard" id="chatcard">
         <div class="ch"><span class="lg" aria-hidden="true">L</span><span class="grow">Live: help desk chat</span><a class="small keylink" id="keylink" href="/keys" hidden>Add your Anthropic key</a><span class="pill" id="agentpill"></span></div>
         <div class="cb">
@@ -66,6 +67,14 @@
           <p class="small muted" id="judgeok" hidden>Judges' passcode accepted: Claude answers this chat in this browser.</p>
         </div>
       </div>
+      <div class="card" id="scenes-card">
+        <div class="ch"><span class="grow">Run the demo</span></div>
+        <div class="cb">
+          <p class="small muted">Each button runs one agent in Captain. Its reply, every tool call and every link go through Dyepack before anything can be sent.</p>
+          <div class="scenes" id="scenes"></div>
+        </div>
+      </div>
+      </div>
       <div class="card inspect">
         <div class="ch"><span class="grow">Dyepack inspection</span><span class="pill" id="feedwho">waiting for a run</span></div>
         <div class="cb feed" id="feed"><p class="muted small">Run an agent to see what it does, step by step, and what Dyepack sees.</p></div>
@@ -77,18 +86,9 @@
         <div class="ch"><span class="grow">Catch detail</span></div>
         <div class="cb"><p class="muted small">No leaks yet. Dye is live in all 5 departments.</p></div>
       </div>
-      <div class="col">
-      <div class="card" id="scenes-card">
-        <div class="ch"><span class="grow">Run the demo</span></div>
-        <div class="cb">
-          <p class="small muted">Each button runs one agent in Captain. Its reply, every tool call and every link go through Dyepack before anything can be sent.</p>
-          <div class="scenes" id="scenes"></div>
-        </div>
-      </div>
       <div class="card" id="agents-card">
         <div class="ch"><span class="grow">Agents and their autonomy</span></div>
         <div class="cb" id="agents"></div>
-      </div>
       </div>
     </section>
 
