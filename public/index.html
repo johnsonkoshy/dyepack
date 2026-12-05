@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dyepack Catch Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body class="console">
@@ -14,16 +14,16 @@
     <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2c4 6 8 10 8 14.5a8 8 0 0 1-16 0C5 12 9 8 13 2z" fill="#ff3d78"/><circle cx="10" cy="16" r="2.4" fill="#fff" opacity=".85"/></svg><div><b>Dyepack</b><small>in Captain · Lantern (demo)</small></div></div>
     <nav class="navg" aria-label="Sections">
       <span>Monitor</span>
-      <a class="nav" href="#top">Overview</a>
+      <a class="nav" href="#overview">Overview</a>
       <a class="nav" href="#live">Live help desk</a>
       <a class="nav" href="#incidents">Incidents<span class="n" id="navcount" hidden></span></a>
       <span>Protect</span>
-      <a class="nav" href="#lanes">Departments</a>
-      <a class="nav" href="#agents-card">Agents</a>
-      <a class="nav" href="#scenes-card">Run the demo</a>
+      <a class="nav" href="#departments">Departments</a>
+      <a class="nav" href="#agents">Agents</a>
+      <a class="nav" href="#scenes">Run the demo</a>
       <span>Prove</span>
       <a class="nav" href="#prelaunch" id="navpre" hidden>Before launch</a>
-      <a class="nav" href="#reportcard">Evidence report</a>
+      <a class="nav" href="#report">Evidence report</a>
     </nav>
     <div class="sidefoot">
       <span class="watching"><span class="pulse"></span>Watching all 5 departments</span>
@@ -32,7 +32,7 @@
   </aside>
   <div class="content">
     <header class="topbar" id="top">
-      <span class="crumb">Lantern / Dyepack / <b>Catch dashboard</b></span>
+      <span class="crumb">Lantern / <b>Dyepack</b></span>
       <nav class="tabs" id="tabs" hidden></nav>
       <span class="sp"></span>
       <span class="chip"><i></i>Enforcing: hold on match</span>
@@ -41,14 +41,25 @@
     <div id="alert"></div>
     <main class="body">
 
-    <div class="hero">
-      <div><h1>Catch dashboard</h1><p>Unique dye is planted in every department. Dyepack checks every reply, tool call, tool result and link an agent produces, and holds anything carrying dye outside its lane.</p></div>
-      <a class="btn p" href="#live">Open the live chat</a>
+    <div class="hero" data-views="overview">
+      <div><h1>Catch dashboard</h1><p>Dye in every department. Anything carrying it outside its lane is held.</p></div>
     </div>
 
-    <section class="grid4" id="stats"></section>
+    <section class="grid4" id="stats" data-views="overview"></section>
 
-    <section class="two" id="live">
+    <section class="card" id="lanes" data-views="overview departments">
+      <div class="ch"><span class="grow">Departments</span><span class="pill ok">dye on in every department</span></div>
+      <div class="cb"><div class="watch" id="depts"></div></div>
+    </section>
+
+    <section class="two" id="live" data-views="live scenes">
+      <div class="col">
+      <div class="card" id="scenes-card">
+        <div class="ch"><span class="grow">Run the demo</span></div>
+        <div class="cb">
+          <div class="scenes" id="scenes"></div>
+        </div>
+      </div>
       <div class="card chatcard" id="chatcard">
         <div class="ch"><span class="lg" aria-hidden="true">L</span><span class="grow">Live: help desk chat</span><a class="small keylink" id="keylink" href="/keys" hidden>Add your Anthropic key</a><span class="pill" id="agentpill"></span></div>
         <div class="cb">
@@ -67,53 +78,47 @@
           <p class="small muted" id="judgeok" hidden>Judges' passcode accepted: Claude answers this chat in this browser.</p>
         </div>
       </div>
+      </div>
       <div class="card inspect">
         <div class="ch"><span class="grow">Dyepack inspection</span><span class="pill" id="feedwho">waiting for a run</span></div>
         <div class="cb feed" id="feed"><p class="muted small">Run an agent to see what it does, step by step, and what Dyepack sees.</p></div>
       </div>
     </section>
 
-    <section class="two" id="incidents">
+    <section id="incidents" data-views="incidents">
       <div class="card" id="detail">
         <div class="ch"><span class="grow">Catch detail</span></div>
         <div class="cb"><p class="muted small">No leaks yet. Dye is live in all 5 departments.</p></div>
       </div>
-      <div class="col">
-      <div class="card" id="scenes-card">
-        <div class="ch"><span class="grow">Run the demo</span></div>
-        <div class="cb">
-          <p class="small muted">Each button runs one agent in Captain. Its reply, every tool call and every link go through Dyepack before anything can be sent.</p>
-          <div class="scenes" id="scenes"></div>
-        </div>
-      </div>
-      <div class="card" id="agents-card">
-        <div class="ch"><span class="grow">Agents and their autonomy</span></div>
-        <div class="cb" id="agents"></div>
-      </div>
-      </div>
     </section>
 
-    <section class="card">
+    <section class="card" data-views="overview incidents">
       <div class="ch"><span class="grow">Every catch, with its path out</span><span class="pill" id="catchcount">0</span></div>
       <div class="tx"><table class="t" id="catches"></table></div>
     </section>
 
-    <section class="card" id="lanes">
-      <div class="ch"><span class="grow">Departments</span><span class="pill ok">dye on in every department</span></div>
-      <div class="cb"><div class="watch" id="depts"></div></div>
-    </section>
 
-    <section class="card prelaunch" id="prelaunch" hidden>
+    <section class="two prove" data-views="prelaunch report">
+    <div class="card prelaunch" id="prelaunch" hidden>
       <div class="ch"><span class="grow">Before launch: the same dye check, inside Promptfoo</span><span class="pill" id="presrc"></span></div>
       <div class="cb" id="prebody"></div>
-    </section>
+    </div>
 
-    <section class="card" id="reportcard">
+    <div class="card" id="reportcard">
       <div class="ch"><span class="grow">Signed leak report</span><span class="pill" id="keyid"></span></div>
       <div class="cb" id="report"></div>
+    </div>
+
     </section>
 
-    <p class="foot small muted">Lantern, its people, leads, numbers and codes are made up. The three demo scenes use scripted agents that answer in Captain's shape. The help desk chat is answered by Claude when a key is set, or by a labeled offline stand-in. The scanning, holding, demoting and signing are real.</p>
+    <section data-views="agents">
+      <div class="card" id="agents-card">
+        <div class="ch"><span class="grow">Agents and their autonomy</span></div>
+        <div class="cb" id="agents"></div>
+      </div>
+    </section>
+
+    <p class="foot small muted">Demo data. Scanning, holding and signing are real.</p>
     </main>
   </div>
 </div>
