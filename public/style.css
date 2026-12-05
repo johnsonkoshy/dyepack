@@ -505,3 +505,10 @@ table.t.pre tbody tr{cursor:default}
 .console #agents .agent.demoted{border-bottom-color:rgba(255,61,120,.5);background:var(--dye-soft);padding-left:8px;padding-right:8px;border-radius:6px;animation:demote 1.2s ease-in-out 3}
 @keyframes demote{50%{background:rgba(255,61,120,.28)}}
 .console #agents{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+/* Views: one tab, one page. */
+.console [data-views][hidden]{display:none!important}
+.console[data-view="scenes"] #chatcard{display:none}
+.console[data-view="live"] #scenes-card{display:none}
+.console[data-view="prelaunch"] #reportcard,.console[data-view="report"] #prelaunch{display:none!important}
+.console[data-view="prelaunch"] .prove,.console[data-view="report"] .prove{grid-template-columns:minmax(0,1fr)}
+.console[data-view="report"] .prove .repgrid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}

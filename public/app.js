@@ -301,7 +301,7 @@ document.addEventListener('click', async (e) => {
   try {
     if (t.dataset.scene) return runScene(t.dataset.scene);
     if (t.dataset.why) { $('why').hidden = false; $('whytext').focus(); return; }
-    if (t.dataset.open) { selected = t.dataset.open; renderCatches(); renderDetail(); $('detail').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+    if (t.dataset.open) { selected = t.dataset.open; renderCatches(); renderDetail(); goView('incidents'); return; }
     if (t.id === 'reset') { await api('/api/reset', {}); signed = null; selected = null; freshCatch = null; $('feed').innerHTML = '<p class="muted small">Run an agent to see what it does, step by step, and what Dyepack sees.</p>'; $('feedwho').textContent = 'waiting for a run'; return load(); }
     if (t.dataset.decide) {
       let note = '';
@@ -384,19 +384,15 @@ $('judgeform').addEventListener('submit', async (e) => {
 load().catch((e) => showError(e.message));
 loadJudge();
 loadPrelaunch();
-// Sidebar: highlight the section in view.
-{
-  const links = [...document.querySelectorAll('.side .nav[href^="#"]')];
-  const mark = (id) => links.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === `#${id}`));
-  links.forEach((a) => a.addEventListener('click', () => setTimeout(() => mark(a.getAttribute('href').slice(1)), 400)));
-  const secs = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
-  if ('IntersectionObserver' in window && secs.length) {
-    const seen = new Map();
-    const navObs = new IntersectionObserver((es) => {
-      for (const e of es) seen.set(e.target.id, e.isIntersecting ? e.intersectionRatio : 0);
-      const best = secs.filter((s) => (seen.get(s.id) || 0) > 0)[0];
-      if (window.scrollY < 120) mark('top'); else if (best) mark(best.id);
-    }, { rootMargin: '-15% 0px -55% 0px', threshold: [0, 0.01] });
-    secs.forEach((s) => navObs.observe(s));
-  }
+// Views: each sidebar tab shows only its own part of the page (#overview, #live, #incidents, ...).
+const VIEWS = ['overview', 'live', 'incidents', 'departments', 'agents', 'scenes', 'prelaunch', 'report'];
+function showView(v) {
+  if (!VIEWS.includes(v)) v = 'overview';
+  document.body.dataset.view = v;
+  for (const el of document.querySelectorAll('[data-views]')) el.hidden = !el.dataset.views.split(' ').includes(v);
+  for (const a of document.querySelectorAll('.side .nav[href^="#"]')) a.classList.toggle('on', a.getAttribute('href') === `#${v}`);
+  window.scrollTo(0, 0);
 }
+function goView(v) { if (location.hash !== `#${v}`) location.hash = v; else showView(v); }
+addEventListener('hashchange', () => showView(location.hash.slice(1)));
+showView(location.hash.slice(1));
