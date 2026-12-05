@@ -486,3 +486,22 @@ table.t.pre tbody tr{cursor:default}
 .console #live>.inspect>.cb{overflow:auto;min-height:420px}
 .console #live>.inspect .feed{max-height:none}
 @media (max-width:900px){.console #live>.inspect{position:static;max-height:none}}
+/* Flow pass (4:05 PM): one incident panel, compact catch list, re-sign prompt, demoted agent highlight. */
+.console #incidents{display:flex;flex-direction:column;gap:20px}
+.console #catches{min-width:0}
+.console #catches th:nth-child(n+4):nth-child(-n+8),.console #catches td:nth-child(n+4):nth-child(-n+8){display:none}
+.console #detail .decision{border-top:0;border-bottom:1px solid var(--line);padding:0 0 14px}
+.console #detail .decision .acts .btn{min-height:36px;padding:0 16px}
+.console .chips{display:flex;flex-wrap:wrap;gap:6px}
+.console .info{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--line-strong);font:600 10px var(--body);color:var(--muted);cursor:help;vertical-align:1px;margin-left:4px}
+.console .restale{display:flex;flex-direction:column;align-items:flex-start;gap:6px;border:1px solid rgba(255,61,120,.45);background:var(--dye-soft);border-radius:8px;padding:12px 14px}
+.console .restale b{font-size:15px}
+.console details>summary{cursor:pointer;color:var(--muted);padding:4px 0;list-style:none}
+.console details>summary::before{content:"▸ ";color:var(--muted)}
+.console details[open]>summary::before{content:"▾ "}
+.console .prove{align-items:stretch}
+.console .prove>.card{display:flex;flex-direction:column}
+.console .prove .repgrid{grid-template-columns:minmax(0,1fr)}
+.console #agents .agent.demoted{border-bottom-color:rgba(255,61,120,.5);background:var(--dye-soft);padding-left:8px;padding-right:8px;border-radius:6px;animation:demote 1.2s ease-in-out 3}
+@keyframes demote{50%{background:rgba(255,61,120,.28)}}
+.console #agents{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}

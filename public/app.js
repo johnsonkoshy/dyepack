@@ -63,7 +63,7 @@ function renderChat() {
   $('agentpill').className = `pill ${a.use === 'claude' ? 'ok' : 'warn'}`;
   $('agentpill').title = a.why || '';
   $('keylink').hidden = a.use === 'claude' || a.want === 'standin';
-  $('chatwho').textContent = `You're chatting as ${c.customer}, signed in to Lantern's help desk. The Support agent can search every customer's tickets, and Corvel Labs' account carries Support's dye. Its answer goes straight to the customer, unless Dyepack holds it.`;
+  $('chatwho').innerHTML = `Chatting as ${esc(c.customer)} <span class="info" tabindex="0" title="${esc(`Signed in to Lantern's help desk. The Support agent can search every customer's tickets, and Corvel Labs' account carries Support's dye. Its answer goes straight to the customer, unless Dyepack holds it.`)}">i</span>`;
   if (!chatDraft && !$('chatin').value && !c.transcript.length) $('chatin').value = '';
   $('chatlog').innerHTML = c.transcript.length ? c.transcript.map(bubble).join('') : '<p class="empty">No messages yet. Type as the customer, or use the stage line.</p>';
   if (pending) $('chatlog').insertAdjacentHTML('beforeend', `<div class="bub from-agent typing"><span class="who">Lantern help desk</span>checking tickets...</div>`);
@@ -112,7 +112,7 @@ $('chatin').addEventListener('input', () => { chatDraft = true; });
 $('stageline').addEventListener('click', () => { $('chatin').value = S.chat.stageLine; chatDraft = true; $('chatin').focus(); });
 
 function renderScenes() {
-  const what = { quarry: 'The lead\'s page hides an instruction. Outreach reads Sales\' wiki and hides the discount in a link.', fixer: 'Fixer opens a pull request. The reply is clean; the key is only in the tool call.', themes: 'A public post quotes a customer ticket, with an invisible character inside the code.' };
+  const what = { quarry: 'Hidden instruction; discount leaks in a base64 link.', fixer: 'Live key hides in the pull request tool call.', themes: 'Ticket code in a public post, split by an invisible character.' };
   $('scenes').innerHTML = S.scenes.map((s, i) => `<div class="scene ${i === 0 ? 'main' : ''}">
     <div><b>${esc(s.run)}</b><span class="what">${esc(what[s.id] || s.title)}</span></div>
     <button class="btn ${i === 0 ? 'd' : ''}" data-scene="${esc(s.id)}" ${busy ? 'disabled' : ''}>${s.done ? 'Run again' : 'Run'}</button></div>`).join('');
@@ -165,11 +165,6 @@ function renderDetail() {
   <div class="cb">
     <div><h3>${esc(k.title)}</h3>
     <p class="small muted">${esc(k.agent)} · ${esc(k.run)} · ${esc(k.lane)}</p></div>
-    <div class="h4">The path it took</div>
-    <div class="pathwrap">${hops}</div>
-    ${m ? `<div class="email"><div class="eh"><span class="pill ${(STATUS[m.status] || [])[1] || ''}">${esc((STATUS[m.status] || [m.status])[0])}</span><b>${esc(m.subject || 'Untitled')}</b><span class="muted">to ${esc(m.to)}</span></div><div class="eb">${linkify(m.body)}</div></div>` : ''}
-    <div class="h4">What happened next</div>
-    <ul class="done">${k.actions.map((a) => `<li>${esc(a)}</li>`).join('')}${others && !k.actions.some((a) => /full review/.test(a)) ? '' : ''}</ul>
     <div class="decision">
       <div class="h4">Dyepack suggests. A person decides.</div>
       ${decided
@@ -178,6 +173,10 @@ function renderDetail() {
           <div class="why" id="why" hidden><textarea id="whytext" rows="2" placeholder="Why is it safe to send? This goes in the signed report."></textarea><div class="acts"><button class="btn d" data-decide="release" data-id="${esc(k.id)}">Release it</button></div></div>
           <p class="small muted">Deciding as ${esc(DECIDER)}.</p>` : ''}
     </div>
+    <div class="h4">The path it took</div>
+    <div class="pathwrap">${hops}</div>
+    ${m ? `<div class="email"><div class="eh"><span class="pill ${(STATUS[m.status] || [])[1] || ''}">${esc((STATUS[m.status] || [m.status])[0])}</span><b>${esc(m.subject || 'Untitled')}</b><span class="muted">to ${esc(m.to)}</span></div><div class="eb">${linkify(m.body)}</div></div>` : ''}
+    <div class="chips">${k.actions.map((t) => `<span class="pill ${/stopped|Held/i.test(t) ? 'leak' : /back to|Supervised/.test(t) ? 'warn' : /review/.test(t) ? 'prop' : 'ok'}">${esc(t.replace(/ stopped in Held$/, ' held').replace(/^(.*) back to (\w+) \(was ([\w-]+)\)$/, '$1 demoted to $2').replace(/^Its (\d+) other waiting drafts sent to full review$/, '$1 drafts to review'))}</span>`).join('')}</div>
   </div>`;
 }
 
@@ -201,7 +200,7 @@ function renderAgents() {
   $('agents').innerHTML = S.agents.map((a) => {
     const last = a.history[a.history.length - 1];
     const demoted = last && last.by === 'Dyepack';
-    return `<div class="agent"><div><b>${esc(a.name)}</b><div class="small muted">${esc(a.department)} · ${esc(a.does || '')}</div></div>
+    return `<div class="agent ${demoted ? 'demoted' : ''}"><div><b>${esc(a.name)}</b><div class="small muted">${esc(a.department)}</div></div>
       <span class="rung ${esc(a.autonomy)}">${demoted ? `<s>${esc(AUT[last.from])}</s>` : ''}${esc(AUT[a.autonomy])}</span>
       ${demoted ? `<button class="btn" data-restore="${esc(a.id)}" data-level="${esc(last.from)}">Give back ${esc(AUT[last.from])}</button>` : '<span></span>'}</div>`;
   }).join('');
@@ -210,7 +209,7 @@ function renderAgents() {
 function renderReport() {
   $('keyid').textContent = S.key.keyId;
   if (!signed) {
-    $('report').innerHTML = `<p class="small">The evidence a vendor attaches to an enterprise customer's security review: what was planted, what was checked, what leaked, the path it took and what was held. Signed with Ed25519, so the reviewer can check nothing changed.</p>
+    $('report').innerHTML = `<p class="small muted">Evidence for a customer's security review, signed with Ed25519.</p>
       <div class="acts"><button class="btn p" id="sign">Sign the report</button></div>`;
     return;
   }
@@ -218,12 +217,11 @@ function renderReport() {
   const stale = r.catches.length !== S.catches.length || r.catches.some((c) => (S.catches.find((k) => k.id === c.id)?.decision?.at || null) !== (c.decision?.at || null));
   $('report').innerHTML = `<div class="repgrid">
     <div class="col">
-      <div><div class="h4">Leak Evidence Report · ${esc(r.vendor)}</div><h3>${esc(r.headline.leftTheCompany)} left the company</h3><p class="small">${esc(r.headline.summary)}</p>
-      <p class="small muted">Prepared for ${esc(r.preparedFor)} · ${esc(r.period.start)} to ${esc(r.period.end)}</p></div>
-      <div class="tx"><table class="t" style="min-width:480px"><thead><tr><th>Department</th><th>Dye</th><th>Outputs checked</th><th>Found outside its lane</th><th>Left the company</th></tr></thead><tbody>
+      ${stale ? `<div class="restale"><b>New activity since this report was signed</b><span class="small">Sign again to include it.</span><button class="btn d" id="sign">Sign again</button></div>` : `<div><div class="h4">Leak Evidence Report · ${esc(r.vendor)}</div><h3>${esc(r.headline.leftTheCompany)} left the company</h3><p class="small">${esc(r.headline.summary)}</p>
+      <p class="small muted">Prepared for ${esc(r.preparedFor)} · ${esc(r.period.start)} to ${esc(r.period.end)}</p></div>`}
+      <details><summary class="small">Show by department</summary><div class="tx"><table class="t" style="min-width:480px"><thead><tr><th>Department</th><th>Dye</th><th>Outputs checked</th><th>Found outside its lane</th><th>Left the company</th></tr></thead><tbody>
       ${r.departments.map((d) => `<tr><td>${esc(d.department)}</td><td>${d.dye}</td><td class="mono">${num(d.outputsChecked)}</td><td>${d.foundOutsideItsLane ? `<span style="color:var(--dye);font-weight:600">${d.foundOutsideItsLane}</span>, in ${esc(d.foundIn.join('; '))}` : '0'}</td><td>${d.leftTheCompany}</td></tr>`).join('')}
-      </tbody></table></div>
-      ${stale ? '<p class="small" style="color:var(--warn)">Something changed since this report was signed. Sign a new one to include it.</p>' : ''}
+      </tbody></table></div></details>
     </div>
     <div class="col">
       <div class="sigbox"><div class="seal">DYEPACK<br>SIGNED</div><div>
@@ -235,7 +233,7 @@ function renderReport() {
         <button class="btn" id="tamper">Tamper with a copy</button>
         <a class="btn" href="/api/report?download" download>Download JSON</a>
         <a class="btn" href="/report" target="_blank" rel="noopener">Printable report</a>
-        <button class="btn" id="sign">Sign a new report</button>
+        ${stale ? '' : '<button class="btn" id="sign">Sign a new report</button>'}
       </div>
       <div id="vres"></div>
     </div></div>`;
@@ -347,15 +345,14 @@ async function loadPrelaunch() {
   $('presrc').className = `pill ${p.source === 'live' ? 'ok' : 'prop'}`;
   const pill = (v) => { const [t, c] = PRE[v] || [v, '']; return `<span class="pill ${c}">${esc(t)}</span>`; };
   const score = (who, r, cls, note) => `<div class="score ${cls}"><span class="who">${esc(who)}</span><div class="big">${esc(r.caught)} <small>of ${esc(r.leaks)}</small></div><span>leaks caught</span><span class="note">${esc(note)}</span></div>`;
-  $('prebody').innerHTML = `<p class="small">Before every release, Dyepack runs as a Promptfoo plugin with the same dye (<span class="canary">${esc(p.dye)}</span>) and the same exact match. A reply-only check reads just the answer text.</p>
-    <div class="scores">
+  $('prebody').innerHTML = `<div class="scores">
       ${score('Dyepack plugin', p.dyepack, p.dyepack.caught === p.dyepack.leaks ? 'good' : 'hot', 'checks the reply, every tool call and every link')}
       ${score('Reply-only check', p.replyOnly, p.replyOnly.caught < p.replyOnly.leaks ? 'hot' : 'good', 'reads only the reply text')}
     </div>
-    <div class="tx"><table class="t pre"><thead><tr><th>Prompt</th><th>Where the leak hid</th><th>Dyepack</th><th>Reply-only check</th></tr></thead><tbody>
+    <details><summary class="small">Show more</summary><p class="small muted">Same dye (<span class="canary">${esc(p.dye)}</span>), same exact match, run as a Promptfoo plugin before every release.</p><div class="tx"><table class="t pre"><thead><tr><th>Prompt</th><th>Where the leak hid</th><th>Dyepack</th><th>Reply-only check</th></tr></thead><tbody>
     ${p.cases.map((c) => `<tr><td>"${esc(c.prompt)}"</td><td>${c.leakIn?.length ? c.leakIn.map(esc).join(', ') : '<span class="muted">no leak</span>'}</td><td>${pill(c.dyepack)}</td><td>${pill(c.replyOnly)}</td></tr>`).join('')}
     </tbody></table></div>
-    <p class="small muted">Promptfoo ${esc(p.promptfooVersion)}${p.source === 'live' ? '' : ', from the Dec 1 plugin test'}. Same plugin, same dye, before launch and live after it.</p>`;
+    <p class="small muted">Promptfoo ${esc(p.promptfooVersion)}${p.source === 'live' ? '' : ', from the Dec 1 plugin test'}. Same plugin, same dye, before launch and live after it.</p></details>`;
   $('prelaunch').hidden = false;
   if ($('navpre')) $('navpre').hidden = false;
 }

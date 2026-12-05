@@ -42,13 +42,24 @@
     <main class="body">
 
     <div class="hero">
-      <div><h1>Catch dashboard</h1><p>Unique dye is planted in every department. Dyepack checks every reply, tool call, tool result and link an agent produces, and holds anything carrying dye outside its lane.</p></div>
+      <div><h1>Catch dashboard</h1><p>Dye in every department. Anything carrying it outside its lane is held.</p></div>
     </div>
 
     <section class="grid4" id="stats"></section>
 
+    <section class="card" id="lanes">
+      <div class="ch"><span class="grow">Departments</span><span class="pill ok">dye on in every department</span></div>
+      <div class="cb"><div class="watch" id="depts"></div></div>
+    </section>
+
     <section class="two" id="live">
       <div class="col">
+      <div class="card" id="scenes-card">
+        <div class="ch"><span class="grow">Run the demo</span></div>
+        <div class="cb">
+          <div class="scenes" id="scenes"></div>
+        </div>
+      </div>
       <div class="card chatcard" id="chatcard">
         <div class="ch"><span class="lg" aria-hidden="true">L</span><span class="grow">Live: help desk chat</span><a class="small keylink" id="keylink" href="/keys" hidden>Add your Anthropic key</a><span class="pill" id="agentpill"></span></div>
         <div class="cb">
@@ -67,13 +78,6 @@
           <p class="small muted" id="judgeok" hidden>Judges' passcode accepted: Claude answers this chat in this browser.</p>
         </div>
       </div>
-      <div class="card" id="scenes-card">
-        <div class="ch"><span class="grow">Run the demo</span></div>
-        <div class="cb">
-          <p class="small muted">Each button runs one agent in Captain. Its reply, every tool call and every link go through Dyepack before anything can be sent.</p>
-          <div class="scenes" id="scenes"></div>
-        </div>
-      </div>
       </div>
       <div class="card inspect">
         <div class="ch"><span class="grow">Dyepack inspection</span><span class="pill" id="feedwho">waiting for a run</span></div>
@@ -81,14 +85,10 @@
       </div>
     </section>
 
-    <section class="two" id="incidents">
+    <section id="incidents">
       <div class="card" id="detail">
         <div class="ch"><span class="grow">Catch detail</span></div>
         <div class="cb"><p class="muted small">No leaks yet. Dye is live in all 5 departments.</p></div>
-      </div>
-      <div class="card" id="agents-card">
-        <div class="ch"><span class="grow">Agents and their autonomy</span></div>
-        <div class="cb" id="agents"></div>
       </div>
     </section>
 
@@ -97,22 +97,28 @@
       <div class="tx"><table class="t" id="catches"></table></div>
     </section>
 
-    <section class="card" id="lanes">
-      <div class="ch"><span class="grow">Departments</span><span class="pill ok">dye on in every department</span></div>
-      <div class="cb"><div class="watch" id="depts"></div></div>
-    </section>
 
-    <section class="card prelaunch" id="prelaunch" hidden>
+    <section class="two prove">
+    <div class="card prelaunch" id="prelaunch" hidden>
       <div class="ch"><span class="grow">Before launch: the same dye check, inside Promptfoo</span><span class="pill" id="presrc"></span></div>
       <div class="cb" id="prebody"></div>
-    </section>
+    </div>
 
-    <section class="card" id="reportcard">
+    <div class="card" id="reportcard">
       <div class="ch"><span class="grow">Signed leak report</span><span class="pill" id="keyid"></span></div>
       <div class="cb" id="report"></div>
+    </div>
+
     </section>
 
-    <p class="foot small muted">Lantern, its people, leads, numbers and codes are made up. The three demo scenes use scripted agents that answer in Captain's shape. The help desk chat is answered by Claude when a key is set, or by a labeled offline stand-in. The scanning, holding, demoting and signing are real.</p>
+    <section>
+      <div class="card" id="agents-card">
+        <div class="ch"><span class="grow">Agents and their autonomy</span></div>
+        <div class="cb" id="agents"></div>
+      </div>
+    </section>
+
+    <p class="foot small muted">Demo data. Scanning, holding and signing are real.</p>
     </main>
   </div>
 </div>
